@@ -1,0 +1,38 @@
+{% load static %}
+<b-modal id="modal-edit-email" centered size="lg"
+         :title="'Edit Email'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalEditEmail"
+         @show="resetModalEdit"
+         @hidden="resetModalEdit"
+         scrollable
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="form_email" >
+        <div class="row m-2">
+            <h2>[[form_email.title]]</h2>
+            <hr>
+            <div class="display-inline">
+                <div> Account : <b v-if="form_email.team">[[form_email.team]]-</b><b>[[form_email.kdp_account]]</b></div>
+                <div> From : <b>[[form_email.name]]</b></div>
+                <div> To   : <b>[[form_email.email_forward]]</b></div>
+            </div>
+            <div class="ml-auto mr-2 display-inline ">
+                <span class="text-right small">[[form_email.date]]</span>
+            </div>
+            <hr>
+            <div class="col-10">
+                <b-card  style="white-space: pre-wrap; width: 100%" v-html="form_email.content" ></b-card>
+            </div>
+            <div class="col-2">
+                <b-form-group label="Status: ">
+                    <b-form-select v-model="selected_status" :options="optionsEmail"></b-form-select>
+                </b-form-group>
+            </div>
+
+        </div>
+    </div>
+</b-modal>

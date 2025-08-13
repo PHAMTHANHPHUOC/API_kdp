@@ -1,0 +1,21 @@
+<b-modal id="modal-bulk-delete-product-tag" centered size="lg"
+    :title="'Bulk Delete Product Tag'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalBulkDeleteProductTag"
+>
+    <b-form-group label="Tags:" >
+        <multiselect
+            v-model="value_delete_tags"
+            tag-placeholder="Add this as new tag"
+            placeholder="Search tag..."
+            label="name"
+            track-by="name"
+            :options="productTagOptions"
+            :multiple="true"
+            :taggable="true"
+{#                    @tag="addTag"#}
+        >
+            </multiselect>
+        </b-form-group>
+</b-modal>

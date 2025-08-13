@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | Finance{% endblock %}
+{% block extra_head %}
+{% endblock %}
+
+{% block content %}
+    <div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Service Update</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md-10">
+                    <div class="card">
+                        <div class="card-body">
+                            <form action="" method="post" class="" autocomplete="off" id="form_filter">
+                                {% csrf_token %}
+                                <div class="mb-4 mt-4 mr-4 ml-4">
+                                    {% bootstrap_form form form_group_class="form-group mr-2 mb-2" size="small" show_label=True %}
+                                </div>
+                                {% if form.errors %}
+                                    {% for field in form %}
+                                        {% for error in field.erros %}
+                                            <div class="alert alert-danger">
+                                                <strong>{{ error|escape }}</strong>
+                                            </div>
+                                        {% endfor %}
+                                    {% endfor %}
+                                {% endif %}
+                                <div class="form-inline mb-4 mt-4 mr-4 ml-4">
+                                    {% bootstrap_button 'Submit' button_type="submit" button_class="btn-sm btn-primary" %}
+                                    <a class="btn btn-sm btn-outline-dark ml-2" href="{% url 'finance:list_service' %}">Back</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- RESULT ENDED -->
+        </div>
+
+    </div>
+{% endblock %}
+

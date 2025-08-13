@@ -1,0 +1,571 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Report Publishing{% endblock %}
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue-apexcharts@1.6.2/dist/vue-apexcharts.min.js"></script>
+    <script src="https://apexcharts.com/samples/assets/stock-prices.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.15/lodash.min.js"></script>
+{% endblock %}
+{% block content %}
+    <div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Report</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+{#        <div class="row mb-4">#}
+{#            <div class="col-6">#}
+{#                <div class="container-fluid">#}
+{#                    <div class="row">#}
+{#                        <div class="col-sm-12">#}
+{#                            <div class="card">#}
+{#                                <div class="card-body">#}
+{#                                    <!-- title -->#}
+{#                                    <div class="row mb-2 ml-2">#}
+{#                                        <h5>USED DATE</h5>#}
+{#                                    </div>#}
+{#                                    <div class="row ml-10">#}
+{#                                        <div class="col-7">#}
+{#                                            <div class="item">#}
+{#                                                <span>Total used date :</span>#}
+{#                                                <h5 class="display-inline font-weight-bold mb-0 color-primary">#}
+{#                                                    [[ dataTotalUsedDate.total |#}
+{#                                                    numeral('0,0') ]]#}
+{#                                                </h5>#}
+{#                                            </div>#}
+{#                                        </div>#}
+{#                                        <div class="col-5">#}
+{#                                            <div class="d-md-flex align-items-center  mb-2">#}
+{#                                                <div class="ml-auto">#}
+{#                                                    {% if request.user.is_superuser %}#}
+{#                                                        <b-form-select style="width: 110px"#}
+{#                                                                       v-model="selectedTeamUsedDate"#}
+{#                                                                       :options="optionSelectedTeam"#}
+{#                                                                       @change="getUsedDate"></b-form-select>#}
+{#                                                    {% endif %}#}
+{#                                                </div>#}
+{#                                            </div>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                    <div v-if="!dataUsedDate" class="text-center">#}
+{#                                        <img src="{% static 'images/loading/colors.gif' %}" width="200px"/>#}
+{#                                        Processing...#}
+{#                                    </div>#}
+{#                                    <div class="row ml-2 mr-2" id="chart-use_date" v-else>#}
+{#                                        <apexchart type="bar" height="300" style="width: 100%"#}
+{#                                                   :options="chartOptionsTypeBar"#}
+{#                                                   :series="dataUsedDate"></apexchart>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                            </div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="col-6">#}
+{#                <div class="container-fluid">#}
+{#                    <div class="row">#}
+{#                        <div class="col-sm-12">#}
+{#                            <div class="card">#}
+{#                                <div class="card-body">#}
+{#                                    <!-- title -->#}
+{#                                    <div class="row mb-2 ml-2">#}
+{#                                        <h5>STATUS ACCOUNT</h5>#}
+{#                                    </div>#}
+{#                                    <div class="row ml-10">#}
+{#                                        <div class="col-5">#}
+{#                                            <div class="item">#}
+{#                                                <span>Total status account :</span>#}
+{#                                                <h5 class="display-inline font-weight-bold mb-0 color-primary">#}
+{#                                                    [[ dataTotalStatusAccount.total |#}
+{#                                                    numeral('0,0') ]]#}
+{#                                                </h5>#}
+{#                                            </div>#}
+{#                                        </div>#}
+{#                                        <div class="col-7">#}
+{#                                            <div class="d-md-flex align-items-center  mb-2">#}
+{#                                                <div class="ml-auto">#}
+{#                                                    {% if request.user.is_superuser %}#}
+{#                                                        <b-form-select style="width: 110px"#}
+{#                                                                       v-model="selectedTeamStatusAccount"#}
+{#                                                                       :options="optionSelectedTeam"#}
+{#                                                                       @change="getStatusAccount"></b-form-select>#}
+{#                                                    {% endif %}#}
+{#                                                    <b-form-select style="width: 150px"#}
+{#                                                                   v-model="selectedDateStatusAccount"#}
+{#                                                                   :options="optionsSelectDate"#}
+{#                                                                   @change="getStatusAccount"></b-form-select>#}
+{#                                                </div>#}
+{#                                            </div>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                    <div v-if="!dataStatusAccount" class="text-center">#}
+{#                                        <img src="{% static 'images/loading/colors.gif' %}" width="200px"/>#}
+{#                                        Processing...#}
+{#                                    </div>#}
+{#                                    <div class="row ml-2 mr-2" id="chart-StatusAccount" v-else>#}
+{#                                        <apexchart type="bar" height="300" style="width: 100%"#}
+{#                                                   :options="chartOptionsTypeStatusAccount"#}
+{#                                                   :series="dataStatusAccount"></apexchart>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                            </div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <!-- title -->
+                            <div class="row mb-2 ml-2">
+                                <h5>PRODUCT PUBLISH</h5>
+                            </div>
+                            <div class="row ml-10">
+                                <div class="col-7">
+                                    <div class="d-flex justify-content-between traffic-status">
+                                        <div class="item">
+                                            <p class="mb- font-weight-bold" style="color:#28a745">Live</p>
+                                            <h5 class="font-weight-bold mb-0">[[ dataPublishingStatus.live |
+                                                numeral('0,0') ]]</h5>
+                                        </div>
+                                        <div class="item">
+                                            <p class="mb- font-weight-bold" style="color: #C45500">In Review</p>
+                                            <h5 class="font-weight-bold mb-0">[[ dataPublishingStatus.in_review |
+                                                numeral('0,0') ]]</h5>
+                                        </div>
+                                        <div class="item">
+                                            <p class="mb- font-weight-bold" style="color: #dc3545">Blocked</p>
+                                            <h5 class="font-weight-bold mb-0">[[ dataPublishingStatus.blocked |
+                                                numeral('0,0') ]]</h5>
+                                        </div>
+                                        <div class="item">
+                                            <p class="mb- font-weight-bold" style="color: #000000">Draft</p>
+                                            <h5 class="font-weight-bold mb-0">[[ dataPublishingStatus.draft |
+                                                numeral('0,0') ]]</h5>
+                                        </div>
+                                        <div class="item">
+                                            <p class="mb- font-weight-bold" style="color: #bb19d4">Draft Unavailable</p>
+                                            <h5 class="font-weight-bold mb-0">[[ dataPublishingStatus.draft_unavailable |
+                                                numeral('0,0') ]]</h5>
+                                        </div>
+                                        <div class="item">
+                                            <p class="mb- font-weight-bold" style="color: #fcdb03">Draft Unpublished</p>
+                                            <h5 class="font-weight-bold mb-0">[[ dataPublishingStatus.draft_unpublished |
+                                                numeral('0,0') ]]</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-5">
+                                    <div class="d-md-flex align-items-center  mb-2">
+                                        <div class="ml-auto">
+                                            {% if request.user.is_superuser %}
+                                                <b-form-select style="width: 110px" v-model="selectedTeamPublishing"
+                                                               :options="optionSelectedTeam"
+                                                               @change="getDatePublish"></b-form-select>
+                                            {% endif %}
+                                            <b-form-select style="width: 150px" v-model="selectedDatePublishing"
+                                                           :options="optionsSelectDate"
+                                                           @change="getDatePublish"></b-form-select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="!dataPublishing" class="text-center">
+                                <img src="{% static 'images/loading/colors.gif' %}" width="200px"/> Processing...
+                            </div>
+                            <div class="row ml-2 mr-2" id="chart-publishing" v-else>
+                                <apexchart type="line" height="300" style="width: 100%"
+                                           :options="chartOptionsPublishing"
+                                           :series="dataPublishing"></apexchart>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <!-- title -->
+                            <div class="row mb-2 ml-2">
+                                <h5>PRODUCT TYPE</h5>
+                            </div>
+                            <div class="row ml-10">
+                                <div class="col-7">
+                                </div>
+                                <div class="col-5">
+                                    <div class="d-md-flex align-items-center  mb-2">
+                                        <div class="ml-auto">
+                                            {% if request.user.is_superuser %}
+                                                <b-form-select style="width: 110px" v-model="selectedTeamType"
+                                                               :options="optionSelectedTeam"
+                                                               @change="getDataChartProductType"></b-form-select>
+                                            {% endif %}
+                                            <b-form-select style="width: 150px" v-model="selectedDateType"
+                                                           :options="optionsSelectDate"
+                                                           @change="getDataChartProductType"></b-form-select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="!dataType" class="text-center">
+                                <img src="{% static 'images/loading/colors.gif' %}" width="200px"/> Processing...
+                            </div>
+                            <div class="row ml-2 mr-2" id="chart-product_type" v-else>
+                                <apexchart type="line" height="300" style="width: 100%"
+                                           :options="chartOptionsType"
+                                           :series="dataType"></apexchart>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+    <script type="text/javascript">
+        Vue.config.devtools = true
+        let vm = new Vue({
+            delimiters: ['[[', ']]'],
+            el: '#vue-app',
+            components: {
+                apexchart: window.VueApexCharts,
+            },
+            data: {
+                optionsSelectDate: [
+                    {value: '2_weeks', text: '2 weeks'},
+                    {value: 'this_month', text: 'This month'},
+                    {value: 'last_month', text: 'Last month'},
+                    {value: '3_months', text: 'Last 3 months'},
+                    {value: '6_months', text: 'Last 6 months'},
+                    {value: '12_months', text: 'Last 12 months'},
+                    {#{value: 'all_time', text: 'All time'},#}
+                ],
+                optionSelectedTeam: [
+                    {value: 'all_team', text: "All Team"},
+                    {value: 'KDP01', text: "KDP01"},
+                    {value: 'KDP02', text: "KDP02"},
+                    {value: 'KDP03', text: "KDP03"},
+                ],
+                selectedTeamPublishing: 'all_team',
+                selectedDatePublishing: '2_weeks',
+                chartOptionsPublishing: {
+                    chart: {
+                        width: "100%",
+                        height: "100%",
+                        type: "bar",
+                        stacked: true,
+                    },
+                    plotOptions: {
+                        bar: {
+                            columnWidth: "20%",
+                            dataLabels: {
+                                position: "top",
+                                hideOverflowingLabels: false,
+                            },
+                        },
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        background: {
+                            enabled: true,
+                            opacity: 0.7,
+                        },
+                        offsetY: -12,
+                        formatter: function (value, {seriesIndex, dataPointIndex, w}) {
+                            let indices = w.config.series.map((item, i) => i);
+                            indices = indices.filter(i => !w.globals.collapsedSeriesIndices.includes(i) && _.get(w.config.series, `${i}.data.${dataPointIndex}`) > 0);
+                            if (seriesIndex == _.max(indices))
+                                return w.globals.stackedSeriesTotals[dataPointIndex].toLocaleString('en-US');
+                            return '';
+                        },
+                    },
+                    stroke: {
+                        curve: "smooth",
+                        width: [0, 0, 0, 0, 0, 0],
+                    },
+                    labels: ['0000'],
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val.toLocaleString('en-US')
+                            },
+                        },
+                    },
+                },
+                dataPublishing: [],
+                dataPublishingStatus: {},
+
+                selectedTeamType: 'all_team',
+                selectedDateType: '2_weeks',
+                dataType: [],
+                chartOptionsType: {
+                    chart: {
+                        {#width: "100%",#}
+                        {#height: "100%",#}
+                        type: "line",
+                        stacked: true,
+                        stackType: '100%',
+                    },
+                    plotOptions: {
+                        bar: {
+                            columnWidth: "80%",
+                            {#dataLabels: {#}
+                            {#    position: "top",#}
+                            {#    hideOverflowingLabels: false,},#}
+                        },
+                    },
+                    dataLabels: {
+                        {#enabled: true,#}
+                        {#background: {#}
+                        {#    enabled: true,#}
+                        {#    opacity: 0.7,},#}
+                        {#offsetY: -12,#}
+                        {#formatter: function (value, {seriesIndex, dataPointIndex, w}) {#}
+                        {#let indices = w.config.series.map ((item, i) => i);#}
+                        {#indices = indices.filter (i => !w.globals.collapsedSeriesIndices.includes (i) && _.get (w.config.series, `${i}.data.${dataPointIndex}`) > 0);#}
+                        {#    if(seriesIndex == _.max (indices))#}
+                        {#        return w.globals.stackedSeriesTotals[dataPointIndex].toLocaleString ('en-US');#}
+                        {#    console.log(w.globals.stackedSeriesTotals[dataPointIndex].toLocaleString ('en-US'))#}
+                        {#    return value;},#}
+                    },
+                    stroke: {
+                        curve: "smooth",
+                        width: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    },
+                    labels: ['0000'],
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val.toLocaleString('en-US')
+                            },
+                        },
+                    },
+                },
+                dataUsedDate: [],
+                dataTotalUsedDate: {
+                    total: 0
+                },
+                selectedTeamUsedDate: 'all_team',
+                chartOptionsTypeBar: {
+                    chart: {
+                        width: "100%",
+                        height: "100%",
+                        type: "bar",
+                        stacked: true,
+                        {#stackType: '100%',#}
+                    },
+                    plotOptions: {
+                        bar: {
+                            columnWidth: "80%",
+                            {#dataLabels: {#}
+                            {#    position: "top",#}
+                            {#    hideOverflowingLabels: false,},#}
+                        },
+                    },
+                    dataLabels: {
+                        formatter: function (val) {
+                            return val;
+                        },
+
+                    },
+                    labels: ['0000'],
+
+                },
+
+                dataStatusAccount: [],
+                dataTotalStatusAccount: {
+                    total: 0
+                },
+                selectedTeamStatusAccount: 'all_team',
+                selectedDateStatusAccount: '2_weeks',
+                chartOptionsTypeStatusAccount: {
+                    chart: {
+                        width: "100%",
+                        height: "100%",
+                        type: "bar",
+                        stacked: true,
+                        {#stackType: '100%',#}
+                    },
+                    plotOptions: {
+                        bar: {
+                            columnWidth: "80%",
+                            {#dataLabels: {#}
+                            {#    position: "top",#}
+                            {#    hideOverflowingLabels: false,},#}
+                        },
+                    },
+                    dataLabels: {
+                        formatter: function (val) {
+                            return val;
+                        },
+                    },
+                    labels: ['0000'],
+
+                },
+            },
+            created() {
+                var _this = this
+                _this.getDatePublish()
+                _this.getDataChartProductType()
+                {#_this.getUsedDate()#}
+                {#_this.getStatusAccount()#}
+            },
+            methods: {
+                getStatusAccount: function () {
+                    var _this = this
+                    _this.dataStatusAccount = []
+                    let url = "{% url 'kdp:get_data_chart_status_account' %}";
+                    let params = {}
+                    params['type'] = _this.selectedDateStatusAccount
+                    params['team'] = _this.selectedTeamStatusAccount
+                    axios.get(url, {params: params})
+                        .then(function (response) {
+                            if (response.data) {
+                                if (response.data.result === 'failed') {
+                                    _this.dataStatusAccount = [{data: [0]}]
+                                    _this.chartOptionsTypeStatusAccount.labels = [0]
+                                    _this.dataTotalStatusAccount = 0
+                                } else {
+                                    _this.dataStatusAccount = response.data.result.data
+                                    let len_cate = _this.chartOptionsTypeStatusAccount.labels.length
+
+                                    for (let i = 0; i < len_cate; i++) {
+                                        _this.chartOptionsTypeStatusAccount.labels.pop()
+                                    }
+                                    for (let item of response.data.result.labels) {
+                                        _this.chartOptionsTypeStatusAccount.labels.push(item)
+                                        _this.dataTotalStatusAccount.total = response.data.result.total
+                                    }
+                                }
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                },
+                getUsedDate: function () {
+                    var _this = this
+                    _this.dataUsedDate = []
+                    let url = "{% url 'kdp:get_data_chart_used_date' %}";
+                    let params = {}
+                    params['type'] = "2_weeks"
+                    params['team'] = _this.selectedTeamUsedDate
+                    axios.get(url, {params: params})
+                        .then(function (response) {
+                            if (response.data) {
+                                if (response.data.result === 'failed') {
+                                    _this.dataUsedDate = [{data: [0]}]
+                                    _this.chartOptionsTypeBar.labels = [0]
+                                    _this.dataTotalUsedDate = 0
+                                } else {
+                                    _this.dataUsedDate = response.data.result.data
+                                    let len_cate = _this.chartOptionsTypeBar.labels.length
+
+                                    for (let i = 0; i < len_cate; i++) {
+                                        _this.chartOptionsTypeBar.labels.pop()
+                                    }
+                                    for (let item of response.data.result.labels) {
+                                        _this.chartOptionsTypeBar.labels.push(item)
+                                        _this.dataTotalUsedDate.total = response.data.result.total
+                                    }
+                                }
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                },
+                getDatePublish: function () {
+                    var _this = this
+                    _this.dataPublishing = []
+                    let url = "{% url 'kdp:get_data_chart_publishing' %}";
+                    let params = {}
+                    params['type'] = _this.selectedDatePublishing
+                    params['team'] = _this.selectedTeamPublishing
+                    axios.get(url, {params: params})
+                        .then(function (response) {
+                            if (response.data) {
+                                if (response.data.result === 'failed') {
+                                    _this.dataPublishing = [{data: [0]}]
+                                    _this.chartOptionsPublishing.labels = [0]
+                                    _this.dataPublishingStatus.live = 0
+                                    _this.dataPublishingStatus.in_review = 0
+                                    _this.dataPublishingStatus.blocked = 0
+                                    _this.dataPublishingStatus.draft = 0
+                                    _this.dataPublishingStatus.draft_unavailable = 0
+                                    _this.dataPublishingStatus.draft_unpublished = 0
+                                } else {
+                                    _this.dataPublishing = response.data.result.data
+                                    let len_cate = _this.chartOptionsPublishing.labels.length
+                                    for (let i = 0; i < len_cate; i++) {
+                                        _this.chartOptionsPublishing.labels.pop()
+                                    }
+                                    for (let item of response.data.result.labels) {
+                                        _this.chartOptionsPublishing.labels.push(item)
+                                    }
+                                    _this.dataPublishingStatus.live = response.data.result.live
+                                    _this.dataPublishingStatus.in_review = response.data.result.in_review
+                                    _this.dataPublishingStatus.blocked = response.data.result.blocked
+                                    _this.dataPublishingStatus.draft = response.data.result.draft
+                                    _this.dataPublishingStatus.draft_unavailable = response.data.result.draft_unavailable
+                                    _this.dataPublishingStatus.draft_unpublished = response.data.result.draft_unpublished
+                                }
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                },
+                getDataChartProductType: function () {
+                    var _this = this
+                    _this.dataType = []
+                    let url = "{% url 'kdp:get_data_chart_product_type_publishing' %}";
+                    let params = {}
+                    params['type'] = _this.selectedDateType
+                    params['team'] = _this.selectedTeamType
+                    axios.get(url, {params: params})
+                        .then(function (response) {
+                            if (response.data) {
+                                if (response.data.result === 'failed') {
+                                    _this.dataType = [{data: [0]}]
+                                    _this.chartOptionsType.labels = [0]
+                                } else {
+                                    _this.dataType = response.data.result.data
+                                    {#_this.chartOptionsType.stroke.width = []#}
+                                    {#for (let i = 0; i < response.data.result.data.length; i++) {#}
+                                    {#    _this.chartOptionsType.stroke.width.push (0)}#}
+
+                                    let len_cate = _this.chartOptionsType.labels.length
+                                    for (let i = 0; i < len_cate; i++) {
+                                        _this.chartOptionsType.labels.pop()
+                                    }
+                                    for (let item of response.data.result.labels) {
+                                        _this.chartOptionsType.labels.push(item)
+                                    }
+                                }
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                },
+            },
+
+        })
+    </script>
+{% endblock %}

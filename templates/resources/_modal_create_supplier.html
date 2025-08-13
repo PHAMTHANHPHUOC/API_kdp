@@ -1,0 +1,52 @@
+<b-modal
+        id="modal-create-supplier"
+        ref="modal"
+        title="Create Supplier"
+        @show="resetModal"
+        @hidden="resetModal"
+        @ok="handleOkCreate"
+        no-close-on-backdrop
+        centered >
+    <form  ref="form" @submit.stop.prevent="handleSubmitCreate">
+        <b-form-group
+                label="Name: "
+                label-for="name-input"
+                invalid-feedback="Name is required"
+                :state="sheetState">
+            <b-form-input
+                    id="name-input"
+                    v-model="value_created.name"
+                    :state="sheetState"
+                    required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+                label="Phone: "
+                label-for="phone-input"
+                :state="sheetState">
+            <b-form-input
+                    id="phone-input"
+                    v-model="value_created.phone"
+                    :state="sheetState"
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+                label="Address: "
+                label-for="address-input"
+                :state="sheetState">
+            <b-form-input
+                    id="address-input"
+                    v-model="value_created.address"
+                    :state="sheetState"
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group label="Note :">
+            <b-form-textarea
+                    id="textarea"
+                    v-model="value_created.note"
+                    placeholder="Enter something..." rows="3"
+                    max-rows="6"
+            ></b-form-textarea>
+        </b-form-group>
+    </form>
+</b-modal>

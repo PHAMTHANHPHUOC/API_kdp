@@ -1,0 +1,55 @@
+volumes:
+  newmoon_production_mongo_data: {}
+
+
+services:
+  redis:
+    image: 'bitnami/redis:latest'
+    container_name: newmoon_production_redis
+    ports:
+      - '6379:6379'
+    restart: always
+    environment:
+      - REDIS_PASSWORD=newmoon123
+
+  celery_hard_worker:
+    build:
+      context: ../..
+      dockerfile: ./deploy/production/_compose/django/Dockerfile
+    image: newmoon_production_hard_worker
+    container_name: newmoon_production_hard_worker
+    depends_on:
+      - redis
+    restart: always
+    volumes:
+      - ../..:/app
+    env_file:
+      - ./.envs/.django
+    command: python manage.py start_hard_worker
+
+  celery_beat:
+    build:
+      context: ../..
+      dockerfile: ./deploy/production/_compose/django/Dockerfile
+    image: newmoon_production_celery_beat
+    container_name: newmoon_production_celery_beat
+    restart: always
+    depends_on:
+      - redis
+    volumes:
+      - ../..:/app
+    env_file:
+      - ./.envs/.django
+    command: celery -A newmoon beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+  
+  mongo:
+    image: mongo:7.0
+    container_name: newmoon_production_mongo
+    restart: always
+    volumes:
+      - newmoon_production_mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: newmoon_office
+    ports:
+      - "27017:27017"
+    command: mongod --bind_ip_all

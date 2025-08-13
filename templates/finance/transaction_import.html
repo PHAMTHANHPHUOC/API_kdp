@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | Finance{% endblock %}
+{% block extra_head %}
+{#    <script src="{% static 'dropzone/dist/dropzone-min.js' %}"></script>#}
+{#    <link rel="stylesheet" href="{% static 'dropzone/dist/dropzone.css' %}">#}
+<script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
+{% endblock extra_head %}
+
+{% block content %}
+    <div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Upload transaction csv</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                <div class="card">
+                    <div class="card-body">
+{#                            <div class="my-dropzone"></div>#}
+{#                            <form action="/upload" class="dropzone" id="my-dropzone">#}
+{#                                <div class="fallback">#}
+{#                                    <input type="file" name="file" multiple/>#}
+{#                                </div>#}
+{#                            </form>#}
+                            <form action="{% url 'finance:do_upload' %}" class="dropzone" id="my-dropzone">
+                                {% csrf_token %}
+                            </form>
+                              <div class="form-inline mb-4 mt-4 mr-4 ml-4">
+                                  <a class="btn btn-sm btn-danger ml-2" href="{% url 'finance:list_upload' %}">Back</a>
+                              </div>
+
+                    </div>
+                </div>
+                </div>
+            </div>
+            <!-- RESULT ENDED -->
+        </div>
+
+    </div>
+{% endblock %}
+{% block javascript %}
+<script>
+    Dropzone.options.myDropzone = { // camelized version of the `id`
+    paramName: "file_newmoon", // The name that will be used to transfer the file
+    {#accept: function(file, done) {}#}
+    };
+</script>
+<style>
+    .dropzone {
+        border: 1px dashed !important ;
+        border-color: #00aeef !important;
+    }
+</style>
+{% endblock javascript %}

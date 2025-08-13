@@ -1,0 +1,22 @@
+<b-modal id="modal-bulk-delete-assign" centered size="lg"
+    :title="'Bulk Delete Assign'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkBulkDeleteAssign"
+>
+    <template>
+        <div>
+          <b-form-group label="Choose user" label-for="tags-with-dropdown">
+              <multiselect
+                v-model="value_assign_user"
+                placeholder="search email"
+                label="username"
+                track-by="username"
+                :options="options_assign_user"
+                :multiple="false"
+                :taggable="false"
+              ></multiselect>
+            </b-form-group>
+        </div>
+    </template>
+</b-modal>

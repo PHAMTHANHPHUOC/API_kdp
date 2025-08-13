@@ -1,0 +1,34 @@
+<b-modal
+        id="modal-create-product-tag"
+        ref="modal"
+        title="Create Product Tags"
+        @show="resetModal"
+        @hidden="resetModal"
+        @ok="handleOk"
+        no-close-on-backdrop
+        centered >
+    <form  ref="form" @submit.stop.prevent="handleSubmit">
+        <b-form-group
+                label="Name"
+                label-for="tag-input"
+                invalid-feedback="Tag name is required"
+                :state="tagState">
+            <b-form-input
+                    id="tag-input"
+                    v-model="tagName"
+                    :state="tagState"
+                    required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+                label="Description"
+                label-for="description-tag"
+                :state="tagState">
+            <b-form-input
+                    id="description-tag"
+                    v-model="tagDescription"
+                    :state="tagState"
+            ></b-form-input>
+        </b-form-group>
+    </form>
+</b-modal>

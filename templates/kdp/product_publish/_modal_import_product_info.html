@@ -1,0 +1,69 @@
+{% load static %}
+<b-modal
+    id="modal-import-product-info"
+    ref="modal"
+    title="Import Product Info"
+    @show="handleImportProductInfoModalCancel"
+    @hidden="handleImportProductInfoModalCancel"
+    @ok="handleImportProductInfoModalOk"
+    centered
+>
+    <div v-if="!isLoading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}"/> Processing...</h1>
+    </div>
+    <form ref="importProductInfoForm" @submit.stop.prevent="handleImportProductInfoModalSubmit" v-else>
+        <i class="fas fa-exclamation-triangle" style="color: red"></i>
+        <small><b>Tutorial:</b> Before importing, please share google sheet for api -<br><b>sheet-api-connect@intrepid-pagoda-345204.iam.gserviceaccount.com</b></small>
+        <br><a href="https://docs.google.com/spreadsheets/d/1nsKEAAOXcP1xgtiPVDGQ8Q9alUJ9AK9mqbcLjIfMVIM/edit?gid=0#gid=0" target="_blank"> <i class='fas fa-hand-point-right'></i> Click here to get employee sheet template </a>
+        <br><a href="https://docs.google.com/spreadsheets/d/1nsKEAAOXcP1xgtiPVDGQ8Q9alUJ9AK9mqbcLjIfMVIM/edit?gid=1482928900#gid=1482928900" target="_blank"> <i class='fas fa-hand-point-right'></i> Click here to get product info sheet template </a>
+        <hr>
+        <b-form-group
+            label="Employee Sheet Id"
+            label-for="employee-sheet-id"
+            invalid-feedback="Employee Sheet Id is required"
+            :state="isImportProductInfoFormValid">
+            <b-form-input
+                id="employee-sheet-id"
+                v-model="importProductInfoTemp.employeeSheetId"
+                :state="isImportProductInfoFormValid"
+                required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+            label="Employee Sheet Name"
+            label-for="employee-sheet-name"
+            invalid-feedback="Employee Sheet Name is required"
+            :state="isImportProductInfoFormValid">
+            <b-form-input
+                id="employee-sheet-name"
+                v-model="importProductInfoTemp.employeeSheetName"
+                :state="isImportProductInfoFormValid"
+                required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+            label="Product Info Sheet Id"
+            label-for="product-info-sheet-id"
+            invalid-feedback="Product Info Sheet Id is required"
+            :state="isImportProductInfoFormValid">
+            <b-form-input
+                id="employee-sheet-id"
+                v-model="importProductInfoTemp.productInfoSheetId"
+                :state="isImportProductInfoFormValid"
+                required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+            label="Product Info Sheet Names"
+            label-for="product-info-sheet-names"
+            invalid-feedback="Product Info Sheet Names are required"
+            :state="isImportProductInfoFormValid">
+            <b-form-input
+                id="product-info-sheet-names"
+                v-model="importProductInfoTemp.productInfoSheetNames"
+                :state="isImportProductInfoFormValid"
+                required
+            ></b-form-input>
+        </b-form-group>
+    </form>
+</b-modal>

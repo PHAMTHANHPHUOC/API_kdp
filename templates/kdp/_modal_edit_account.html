@@ -1,0 +1,126 @@
+{% load static %}
+<b-modal id="modal-edit-account" centered size="lg"
+         :title="'Edit Account'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalEditAccount"
+         @cancel="handleCancelModalEditAccount"
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}"/> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="form_account">
+        <div class="row">
+            <div class="col m-2">
+                <b-form-group
+                        label="User :"
+                        label-cols-sm="4">
+                    <b-form-input v-model="form_account.user" disabled></b-form-input>
+                </b-form-group>
+                <b-form-group
+                        label="User Name :"
+                        label-cols-sm="4">
+                    <b-form-input v-model="form_account.username"
+                            {% if request.user.role == "leader" or request.user.is_superuser %}  {% else %}
+                                  disabled {% endif %}></b-form-input>
+                </b-form-group>
+                {% if  request.user.is_superuser %}
+                    <b-form-group
+                            label="Password :"
+                            label-cols-sm="4">
+                        <b-form-input v-model="form_account.password"></b-form-input>
+                    </b-form-group>
+                {% endif %}
+                {% if request.user.role == "leader" or request.user.is_superuser or request.user.role == "publisher" %}
+                    <b-form-group
+                            label="Status :"
+                            label-cols-sm="3"
+                            v-slot="{ ariaDescribedby }"
+                    >
+                        <b-form-radio-group
+                                id="btn-radios-2"
+                                v-model="selected_status"
+                                :options="options_status"
+                                :aria-describedby="ariaDescribedby"
+                                button-variant="outline-primary"
+                                size="sm"
+                                buttons
+                        ></b-form-radio-group>
+                    </b-form-group>
+                {% endif %}
+            </div>
+            <div class="col m-2">
+                {% if request.user.is_superuser %}
+                    <b-form-group
+                            label="Google 2FA:"
+                            label-cols-sm="4">
+                        <b-form-input v-model="form_account.google_2fa"></b-form-input>
+                    </b-form-group>
+                {% endif %}
+                {% if request.user.role == "leader" or request.user.is_superuser or request.user.role == "publisher" %}
+                    {% if request.user.is_superuser %}
+                        <b-form-group
+                                label="Bank Number :"
+                                label-cols-sm="4">
+                            <b-form-input v-model="form_account.bank_number"></b-form-input>
+                        </b-form-group>
+                    {% endif %}
+                    <b-form-group
+                            label="Phone :"
+                            label-cols-sm="4">
+                        <b-form-input v-model="form_account.phone"></b-form-input>
+                    </b-form-group>
+                    <b-form-group
+                            label="Birthday :"
+                            label-cols-sm="4">
+                        <b-form-datepicker
+                                v-model="form_account.bod"
+                                :date-format-options="{ year: 'numeric', month: 'numeric', day: 'numeric' }"
+                        >
+
+                        </b-form-datepicker>
+                    </b-form-group>
+                {% endif %}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                {% if request.user.role == "leader" or request.user.is_superuser or request.user.role == "publisher" %}
+                    <b-form-group label="Tags:">
+                        <multiselect
+                                v-model="value_tags"
+                                tag-placeholder="Add this as new tag"
+                                placeholder="Search or add a tag..."
+                                label="name"
+                                track-by="name"
+                                :options="options_tags"
+                                :multiple="true"
+                                :taggable="true"
+                                @tag="addTag">
+                        </multiselect>
+                    </b-form-group>
+                    <b-form-group label="Choose user" label-for="tags-with-dropdown">
+                        <multiselect
+                                v-model="value_assign_user_update"
+                                placeholder="search email"
+                                label="username"
+                                track-by="id"
+                                :options="options_assign_user"
+                                :multiple="true"
+                                :taggable="true"
+                        ></multiselect>
+                    </b-form-group>
+                {% endif %}
+                <b-form-group label="Note :">
+                    <b-form-textarea
+                            id="textarea"
+                            v-model="form_account.note"
+                            placeholder="Enter something..." rows="3"
+                            max-rows="6"
+                    ></b-form-textarea>
+                </b-form-group>
+            </div>
+        </div>
+    </div>
+</b-modal>
+

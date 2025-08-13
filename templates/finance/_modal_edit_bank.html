@@ -1,0 +1,33 @@
+{% load static %}
+<b-modal id="modal-edit-bank" centered size="lg"
+         :title="'Edit Bank'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalEditBank"
+         @show="resetModal"
+         @hidden="resetModal"
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else>
+        <div class="row">
+            <div class="col">
+                <b-form-group label="Choose user" label-for="tags-with-dropdown">
+                    <multiselect
+                            v-model="selectedAccount"
+                            placeholder="search account"
+                            label="username"
+                            track-by="id"
+                            :options="accounts"
+                            :multiple="true"
+                            :taggable="true"
+                            :loading="isLoading"
+                            @search-change="asyncFind"
+                    ></multiselect>
+                </b-form-group>
+            </div>
+        </div>
+    </div>
+</b-modal>
+

@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Eoffice | Mails{% endblock %}
+{% block extra_head %}
+<script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+<link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+{% endblock %}
+
+{% block content %}
+    <div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Mails</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="filter" >
+                            {% csrf_token %}
+                            <form action="" method="get" class="" autocomplete="off" id="form_filter">
+                              <div class="form-inline mb-4 mt-4 mr-4 ml-4">
+                                  {% bootstrap_form filter.form form_group_class="form-group mr-2 mb-2" size="small" show_label=True %}
+                              </div>
+                              <div class="form-inline mb-4 mt-4 mr-4 ml-4">
+                                  {% bootstrap_button 'Filter' button_type="submit" button_class="btn-sm btn-primary" %}
+                                  <a class="btn btn-sm btn-outline-dark ml-2" href="{% url 'resources:list_mail_service' %}">Clear</a>
+                              </div>
+                            </form>
+
+                        </div>
+                        <hr/>
+                        <div class="d-md-flex align-items-center">
+                            <div>
+                                <p class="card-subtitle">{{ total }} rows
+                                |
+                                  <b-form-checkbox
+                                    id="checkbox-group-1"
+                                    name="select-all"
+                                    v-model="select_all"
+                                  >
+                                      Select all
+                                  </b-form-checkbox>
+                                    <b-dropdown right text="Bulk Actions" :disabled="!select_all" size="sm" variant="info">
+                                        <b-dropdown-item>
+                                            <b-button :disabled="!select_all" size="sm" variant="info" @click="handleExportCsv">Export CSV</b-button>
+                                        </b-dropdown-item>
+                                        <b-dropdown-item>
+                                            <b-button :disabled="!select_all" size="sm" variant="info" @click="openBulkEditModal">Bulk Edit</b-button>
+                                        </b-dropdown-item>
+                                        <b-dropdown-item>
+                                            <b-button :disabled="!select_all" size="sm" variant="danger" @click="handleBulkDelete">Bulk Delete</b-button>
+                                        </b-dropdown-item>
+                                    </b-dropdown>
+                                </p>
+                            </div>
+                            <div class="ml-auto">
+                                <b-button class="btn btn-sm btn-info ml-auto" v-b-modal.modal-import-google-sheet>Import Sheets</b-button>
+                            </div>
+                        </div>
+                        <hr/>
+                        <div class="d-md-flex align-items-center mb-3">
+                            <div class="ml-auto">
+                                <div class="text-lg-right" v-if="!stats">
+                                    <img src="{% static 'images/loading/running.gif' %}" width=40px">loading...</img>
+                                </div>
+                                <strong v-else>
+                                    <span class="text-success">Hotmail: </span>
+                                    [[ stats.total_hotmails| numeral('0,0') ]] |
+                                    <span class="text-primary">Gmail: </span>
+                                    [[ stats.total_gmails| numeral('0,0') ]] |
+                                    <span class="text-info">Email: </span>
+                                    [[ stats.total_email| numeral('0,0') ]] |
+                                    <span class="text-secondary">None: </span>
+                                    [[ stats.total_none_type| numeral('0,0') ]] |
+                                    <span class="text-success">Has KDP Accounts: </span>
+                                    [[ stats.total_with_kdp_account| numeral('0,0') ]] |
+                                    <span class="text-danger">Has No KDP Accounts: </span>
+                                    [[ stats.total_without_kdp_account| numeral('0,0') ]]
+                                </strong>
+                            </div>
+                        </div>
+                        {% render_table table %}
+                    </div>
+                </div>
+                </div>
+            </div>
+            <!-- RESULT ENDED -->
+            <!-- MODAL IMPORT -->
+            {% include 'resources/_modal_import.html' %}
+            <!-- MODAL IMPORT END -->
+
+            <b-modal
+                    v-model="modalShow"
+                    @ok="handleOkCompleted"
+                    centered
+                    ok-only
+                    no-close-on-backdrop
+            >
+                <span class="my-4" v-html="content_modal"></span>
+            </b-modal>
+        </div>
+            <!-- MODAL BULK EDIT -->
+            {% include 'resources/_modal_bulk_edit_mail.html' %}
+            <!-- MODAL BULK EDIT END -->
+    </div>
+
+{% endblock %}
+{% block javascript %}
+
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+<script type="text/javascript">
+    Vue.config.devtools = true
+    let vm = new Vue({
+        delimiters: ['[[', ']]'],
+        el: '#vue-app',
+        {#components: {Multiselect: window.VueMultiselect.default},#}
+        data() {
+            return {
+                select_all: false,
+                sheets_id: '',
+                sheet_name:'',
+                sheetState: null,
+                submittedSheets: [],
+                isHidden:true,
+                value_bar:0,
+                max:100,
+                content_modal:'',
+                modalShow:false,
+                value_bulk_edit_mail:{
+                    password:'',
+                    mail_2fa:'',
+                    note:'',
+                },
+                stats: {},
+            }
+        },
+        methods: {
+            checkFormValidity() {
+                const valid = this.$refs.form.checkValidity()
+                this.sheetState = valid
+                return valid
+            },
+            resetModal() {
+                this.sheets_id = ''
+                this.sheet_name = ''
+                this.sheetState = null
+                this.value_bar = 0
+                this.isHidden = true
+            },
+            handleOk(bvModalEvt) {
+                // Prevent modal from closing
+                bvModalEvt.preventDefault ()
+                // Trigger submit handler
+                this.handleSubmit ()
+            },
+            handleSubmit() {
+                // Exit when the form isn't valid
+                if(!this.checkFormValidity ()) {
+                    return
+                }
+
+                var _this = this
+                var headers = {
+                    'content-type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token }}",
+                }
+                let url = "{% url 'resources:import_mail' %}";
+                let data = new FormData()
+                data.append('sheets_id',_this.sheets_id)
+                data.append('sheet_name',_this.sheet_name)
+                axios.post(url ,data, {headers:headers})
+                    .then(function(response){
+                        if (response.data) {
+                            _this.SyncUserProgress(response.data.task_id)
+                        }
+                    })
+                    .catch(function(error){
+                        alert(error);
+                    })
+            },
+            SyncUserProgress:function (task_id){
+                var _this = this
+                _this.isHidden = false
+                let url1 = "{% url 'resources:import_status' %}"
+                let params1 = {}
+                params1['task_id'] = task_id
+                axios.get(url1, {params: params1} )
+                    .then(function (response) {
+                        {#console.log(response.data)#}
+                        console.log("Success !")
+                        var data = response.data
+                        if (data.message.toString() === "PENDING") {
+                            _this.value_bar += 5
+                            if(_this.value_bar > 96){
+                                _this.value_bar = 96
+                            }
+                            setTimeout(async() => {
+                                _this.SyncUserProgress(task_id)
+                            },3000)
+                                {#console.log('chua dau')#}
+                        }
+                        else {
+                            if (data.message == "SUCCESS") {
+                                {#console.log('done')#}
+                                _this.value_bar = 100
+                                _this.modalShow = true
+                                _this.content_modal = '' +
+                                    '<div class="d-flex justify-content-center">' +
+                                    '<img src="{% static "images/icons/lulu/Checkmark.png" %}" /> ' +
+                                    '</div> ' +
+                                    '<div class="d-flex justify-content-center"> ' +
+                                        '<span > Create <strong class="color-green">'+data.num_success +'</strong> Info successful</span> ' +
+                                    '</div><div class="d-flex justify-content-center"> '+
+                                    '<span > Error <strong class="color-red">'+data.info_exists +'</strong> Info exists</span> </div>'
+                            }
+                            else{
+                                _this.modalShow = true
+                                _this.content_modal = '<div class="d-flex justify-content-center"> ' +
+                                    '<img src="{% static 'images/icons/lulu/X.png' %}" /> ' +
+                                    '</div> ' +
+                                    '<div class="d-flex justify-content-center"> ' +
+                                    '<h2 class="color-red" > Import Sheet Info Failed ?</h2> '
+
+                            }
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error)
+                    })
+            },
+            handleOkCompleted:function (){
+                window.location.reload()
+            },
+            openBulkEditModal:function (){
+                var _this = this
+                _this.$bvModal.show('modal-bulk-edit-mail')
+            },
+            handleOkModalBulkEditMail:function (){
+                console.log('handleOkBulkMail')
+                if (!confirm('Are your sure?')) return;
+
+                $.blockUI({
+                    message: '<h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>',
+                    css: {
+                        "border": '1px solid #aaa',
+                        "cursor": "wait",
+                        "textAlign": "center"
+                    }
+                });
+
+                let url = "{% url 'resources:bulk_edit_mail' %}";
+                let _this = this
+                if (this.select_all) {
+                    let data = new FormData();
+                    for(let item of $( "#form_filter" ).serializeArray()){
+                        data.append(item.name, item.value)
+                    }
+                    data.append('csrfmiddlewaretoken', "{{ csrf_token }}")
+                    data.append('bulk_password', _this.value_bulk_edit_mail.password)
+                    data.append('bulk_mail_2fa', _this.value_bulk_edit_mail.mail_2fa)
+                    data.append('bulk_note', _this.value_bulk_edit_mail.note)
+                    axios.post(
+                        url,data
+                    )
+                        .then(function(response){
+                            window.location.reload()
+                        })
+                        .catch(function(error){
+                            alert(error)
+                        })
+                } else {
+                    alert("You need to choice 'Select All'")
+                }
+            },
+            handleBulkDelete:function (){
+                console.log('handleBulkDelete')
+                if (!confirm('Are your sure?')) return;
+
+
+                $.blockUI({
+                    message: '<h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>',
+                    css: {
+                        "border": '1px solid #aaa',
+                        "cursor": "wait",
+                        "textAlign": "center"
+                    }
+                });
+
+                let url = "{% url 'resources:bulk_delete_mail'%}"
+
+                if (this.select_all) {
+                    let data = new FormData();
+                    for(let item of $( "#form_filter" ).serializeArray()){
+                        data.append(item.name, item.value)
+                    }
+                    data.append('csrfmiddlewaretoken', "{{ csrf_token }}")
+                    axios.post(url,data)
+                        .then(function(response){
+                            window.location.reload()
+                        })
+                        .catch(function(error){
+                            alert(error)
+                        })
+                }
+            },
+            getStats: function () {
+                var _this = this;
+                let url = "{% url 'resources:cal_mail_service_stats' %}";
+                let data = new FormData();
+
+                for (let item of $("#form_filter").serializeArray()) {
+                    data.append(item.name, item.value)
+                }
+                console.log(data)
+                console.log("--------------")
+                data.append('csrfmiddlewaretoken', "{{ csrf_token }}")
+                axios.post(url, data)
+                    .then(function (response) {
+                        if (response.data) {
+                            _this.stats = response.data
+                            console.log(_this.stats)
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error);
+                    })
+            },
+            handleExportCsv:function (){
+                let url = "{% url 'resources:resources_mails_export_csv' %}"
+                $('#form_filter').attr("action", url)
+                $('#form_filter').submit()
+                $('#form_filter').attr("action", "")
+            },
+        },
+        created() {
+            this.getStats()
+        }
+    });
+</script>
+{% endblock %}

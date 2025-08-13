@@ -1,0 +1,364 @@
+{% load static %}
+<div class="sidebar">
+    <div class="logo">
+        <a href="/">
+            <span class="logo-emblem"><img src="{% static 'images/icon_logo_newmoon.png' %}" alt="BA"/></span>
+            <span class="logo-full">Newmoon Eoffice</span>
+        </a>
+    </div>
+    <ul id="sidebarCookie">
+        <li class="title">
+            <i class="fas fa-ellipsis-h"></i>
+            <span class="menu-title">Menu</span>
+        </li>
+        {% if request.user.role == "leader" or request.user.is_superuser or request.user.role == "rnd" or request.user.role == "designer" or request.user.role == "indexer" or request.user.role == "sub_leader" or request.user.role == "publisher" %}
+            <li class="nav-item">
+                <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+                href="#sidebar-dashboards" aria-expanded="false" aria-controls="page-elements">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="menu-title">Dashboards</span>
+                    <i class="feather icon-chevron-down down-arrow"></i>
+                </a>
+                <div class="collapse" id="sidebar-dashboards">
+                    <ul class="flex-column sub-menu">
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:sale_dashboard' %}">
+                                <i class="fas fa-chart-area"></i>
+                                <span class="menu-title">Sale Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:product_dashboard' %}">
+                                <i class="fas fa-chart-pie"></i>
+                                <span class="menu-title">Product Dashboard</span>
+                            </a>
+                        </li>
+                        {% if request.user.is_superuser or request.user.role == 'leader' %}
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'kdp:account_dashboard' %}">
+                                    <i class="fas fa-dna"></i>
+                                    <span class="menu-title">Account Dashboard</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </li>
+        {% endif %}
+        <li class="nav-item">
+            <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+               href="#sidebar-kdp-sales" aria-expanded="false" aria-controls="page-layouts">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span class="menu-title">KDP Sales</span>
+                <i class="feather icon-chevron-down down-arrow"></i>
+            </a>
+            <div class="collapse" id="sidebar-kdp-sales">
+                <ul class="flex-column sub-menu">
+                    {% if request.user.role == "leader" or request.user.is_superuser or request.user.role == "rnd" or request.user.role == "designer" or request.user.role == "indexer" or request.user.role == "sub_leader"%}
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_sale' %}">
+                                <i class="fas fa-dollar-sign"></i>
+                                <span class="menu-title">Sales</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+               href="#sidebar-kdp-products" aria-expanded="false" aria-controls="page-elements">
+                <i class="fab fa-aws"></i>
+                <span class="menu-title">KDP Products</span>
+                <i class="feather icon-chevron-down down-arrow"></i>
+            </a>
+            <div class="collapse" id="sidebar-kdp-products">
+                <ul class="flex-column sub-menu">
+                    {% if request.user.role == "leader" or request.user.is_superuser or request.user.role == "rnd" or request.user.role == "designer" or request.user.role == "indexer" or request.user.role == "sub_leader"%}
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_product_publish' %}">
+                                <i class="fab fa-product-hunt"></i>
+                                <span class="menu-title">Products</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_niche' %}">
+                                <i class="fas fa-puzzle-piece"></i>
+                                <span class="menu-title">Niches</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_book_type' %}">
+                                <i class="fas fa-cubes"></i>
+                                <span class="menu-title">Book Types</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_product_tag' %}">
+                                <i class="fas fa-tags"></i>
+                                <span class="menu-title">Tags</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if request.user.role == "leader" or request.user.is_superuser or request.user.role == "publisher" %}
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_author' %}">
+                                <i class="fas fa-street-view"></i>
+                                <span class="menu-title">Authors</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+               href="#sidebar-kdp-accounts" aria-expanded="false" aria-controls="page-elements">
+                <i class="fas fa-universal-access"></i>
+                <span class="menu-title">KDP Accounts</span>
+                <i class="feather icon-chevron-down down-arrow"></i>
+            </a>
+            <div class="collapse" id="sidebar-kdp-accounts">
+                <ul class="flex-column sub-menu">
+                    
+                    {% if request.user.role == "leader" or request.user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_account' %}">
+                                <i class="fa fa-user"></i>
+                                <span class="menu-title">Accounts</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if request.user.role == "leader" or request.user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_payment' %}">
+                                <i class="fab fa-cc-visa"></i>
+                                <span class="menu-title">Payments</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link wave-effect" href="https://inbox.thenewmoonteam.com" target="_blank">
+                            <i class="fas fa-envelope"></i>
+                            <span class="menu-title">Newmoon Inbox</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </li>
+        {% if request.user.is_superuser or request.user.role == 'publisher' %}
+            <li class="nav-item">
+                <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+                   href="#sidebar-resources" aria-expanded="false" aria-controls="page-layouts">
+                    <i class="fas fa-seedling"></i>
+                    <span class="menu-title">Resources</span>
+                    <i class="feather icon-chevron-down down-arrow"></i>
+                </a>
+                <div class="collapse" id="sidebar-resources">
+                    <ul class="flex-column sub-menu">
+                        {% if request.user.is_superuser %}
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'kdp:list_manage_account' %}">
+                                    <i class="fas fa-user-cog"></i>
+                                    <span class="menu-title">Manage Accounts</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'kdp:list_account_history' %}">
+                                    <i class="fas fa-history"></i>
+                                    <span class="menu-title">Account Histories</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_payment_history' %}">
+                                    <i class="fas fa-address-book"></i>
+                                    <span class="menu-title">Payment Histories</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'browser:list_finger' %}">
+                                    <i class="fab fa-chrome"></i>
+                                    <span class="menu-title">TNM Browsers</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'resources:list_proxy_service' %}">
+                                    <i class="fas fa-project-diagram"></i>
+                                    <span class="menu-title">Proxies</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'resources:list_supplier' %}">
+                                    <i class="fas fa-briefcase"></i>
+                                    <span class="menu-title">Suppliers</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link wave-effect" href="{% url 'resources:list_info_service' %}">
+                                    <i class="fas fa-info"></i>
+                                    <span class="menu-title">Info</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'resources:list_mail_service' %}">
+                                <i class="far fa-envelope-open"></i>
+                                <span class="menu-title">Mails</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+        {% endif %}
+        {% if request.user.is_superuser %}
+            <li class="nav-item">
+                <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+                   href="#sidebar-finance" aria-expanded="false" aria-controls="page-layouts">
+                    <i class="fas fa-piggy-bank"></i>
+                    <span class="menu-title">Finance</span>
+                    <i class="feather icon-chevron-down down-arrow"></i>
+                </a>
+                <div class="collapse" id="sidebar-finance">
+                    <ul class="flex-column sub-menu">
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'finance:list_service' %}">
+                                <i class="fas fa-concierge-bell"></i>
+                                <span class="menu-title">Services</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'finance:list_bank' %}">
+                                <i class="fas fa-university"></i>
+                                <span class="menu-title">Banks</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'finance:list_transaction' %}">
+                                <i class="fas fa-receipt"></i>
+                                <span class="menu-title">Transactions</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'finance:list_upload' %}">
+                                <i class="fa fa-upload"></i>
+                                <span class="menu-title">Uploads</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+        {% endif %}
+        {% if request.user.is_superuser %}
+            <li class="nav-item">
+                <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+                   href="#sidebar-system" aria-expanded="false" aria-controls="page-layouts">
+                    <i class="fas fa-cogs"></i>
+                    <span class="menu-title">System</span>
+                    <i class="feather icon-chevron-down down-arrow"></i>
+                </a>
+                <div class="collapse" id="sidebar-system">
+                    <ul class="flex-column sub-menu">
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="https://grafana.thenewmoonteam.com/d/bdrso7h3jt8n4f/eoffice-heartbeat?orgId=1&from=now-6h&to=now&refresh=5m" target="_blank">
+                                <i class="fas fa-heartbeat"></i>
+                                <span class="menu-title">Eoffice Heartbeat</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_team' %}">
+                                <i class="fas fa-users"></i>
+                                <span class="menu-title">Teams</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_download_sale' %}">
+                                <i class="fas fa-cloud-download-alt"></i>
+                                <span class="menu-title">Download Sales</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_download_product' %}">
+                                <i class="fa fa-download"></i>
+                                <span class="menu-title">Download Products</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_download_sale_log' %}">
+                                <i class="fas fa-newspaper"></i>
+                                <span class="menu-title">Logs</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+        {% endif %}
+        {% if request.user.is_superuser and debug %}
+            <li class="nav-item">
+                <a class="nav-link wave-effect collapsed" data-parent="#sidebarCookie" data-toggle="collapse"
+                   href="#sidebar-deprecated-modules" aria-expanded="false" aria-controls="page-layouts">
+                    <i class="far fa-sad-tear"></i>
+                    <span class="menu-title">Deprecated Modules</span>
+                    <i class="feather icon-chevron-down down-arrow"></i>
+                </a>
+                <div class="collapse" id="sidebar-deprecated-modules">
+                    <ul class="flex-column sub-menu">
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_product' %}">
+                                <i class="fab fa-product-hunt"></i>
+                                <span class="menu-title">Old Products</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:report_publishing' %}">
+                                <i class="fas fa-chart-line"></i>
+                                <span class="menu-title">Old Product Reports</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_account_history_public' %}">
+                                <i class="fas fa-history"></i>
+                                <span class="menu-title">Old Public Account Histories</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_email' %}">
+                                <i class="fas fa-envelope"></i>
+                                <span class="menu-title">Email</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_email_forward' %}">
+                                <i class="fas fa-at"></i>
+                                <span class="menu-title">Email Forward</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_kdp_customer_care' %}">
+                                <i class="fa fa-heartbeat"></i>
+                                <span class="menu-title">Customer Care</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link wave-effect" href="{% url 'kdp:list_product_publish_history' %}">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span class="menu-title">Product Publish Histories</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+        {% endif %}
+        <li class="spacer"></li>
+    </ul>
+</div>
+<script>
+    var date_now = new Date ()
+    const date_start = new Date (new Date ().setMonth (date_now.getMonth () - 6, 1))
+    var url_personal_report = '{% url 'kdp:personal_report' %}?created_at_after=' + date_start.toISOString ().slice (0, 10) + '&created_at_before=' + date_now.toISOString ().slice (0, 10)
+    try {
+        document.getElementById ('personal_report').setAttribute ('href', url_personal_report)
+    } catch (e) {
+    }
+
+
+</script>

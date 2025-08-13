@@ -1,0 +1,78 @@
+{% load static %}
+<b-modal id="modal-search-transaction"  size="lg"
+         :title="'Search kdp payment for transaction: ' + form_transactions.id"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkApprove"
+        ok-title="approve"
+        centered
+         no-close-on-backdrop
+         @show="resetModal"
+         @hidden="resetModal"
+>
+    <div class="bv-example-row">
+        <div class="row">
+            <div class="col m-2">
+                <b-form-group
+                        label="Bank :"
+                >
+                    <b-form-input v-model="form_transactions.bank" disabled ></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col m-2">
+                <b-form-group
+                        label="Currency :"
+                >
+                    <b-form-input v-model="form_transactions.currency" disabled ></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col m-2">
+                <b-form-group
+                        label="Amount :"
+                >
+                    <b-form-input v-model="form_transactions.amount" disabled ></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col m-2">
+                <b-form-group
+                        label="Amount error :"
+                >
+                    <b-form-input v-model="form_transactions.amount_relative" ></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col m-2">
+                <b-form-group
+                        label="Date Received :"
+                >
+                    <b-form-input v-model="form_transactions.received_at" disabled ></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col m-2">
+                <b-form-group
+                        label="Day received error :"
+                >
+                    <b-form-input v-model="form_transactions.received_relative" ></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col m-2 center">
+                <b-button type="button"  class="btn btn-sm btn-info mt-4" @click="doSearchPayment()" >Search</b-button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div v-if="is_loading" class="text-center">
+                    <h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>
+                </div>
+                <div v-else>
+                    <b-form-group v-slot="{ ariaDescribedby }">
+                        <b-table :items="items" :fields="fields" responsive="sm" sort-icon-left>
+                            <template #cell(tick)="row">
+                                <b-form-radio v-if="" v-model="value_checkbox" :aria-describedby="ariaDescribedby" name="some-radios" :value="row.item.id"></b-form-radio>
+                            </template>
+                        </b-table>
+                    </b-form-group>
+                </div>
+            </div>
+        </div>
+    </div>
+</b-modal>

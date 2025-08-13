@@ -1,0 +1,50 @@
+{% load static %}
+<b-modal id="modal-product-sale" centered size="lg"
+         :title="'Table Product General'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @show="resetModal"
+         @hidden="resetModal"
+         ok-only
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}"/> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else>
+        <template>
+            <div>
+                <b-table sticky-header="500px"
+                         small
+                         :fields="fields"
+                         :items="items"
+                         responsive="sm"
+                         sort-icon-left
+                         :sort-by.sync="sortBy"
+                         :sort-desc.sync="sortDesc"
+                >
+                    <!-- A virtual column -->
+                    <template #cell(index)="data">
+                        [[ data.index + 1 ]]
+                    </template>
+
+                    <!-- A custom formatted column -->
+                    <template #cell(kdp_product__image_url)="data">
+{#                        [[data.item.kdp_product__image_url]]#}
+                        <img :src=data.item.kdp_product__image_url style="width: 55px">
+                    </template>
+
+                    <!-- A virtual composite column -->
+                    <template #cell(kdp_product__title)="data">
+                        [[data.item.kdp_product__title]]
+                    </template>
+
+                    <!-- Optional default data cell scoped slot -->
+                    <template #cell()="data">
+                        <p>[[ data.value ]]</p>
+                    </template>
+                </b-table>
+            </div>
+        </template>
+    </div>
+</b-modal>
+

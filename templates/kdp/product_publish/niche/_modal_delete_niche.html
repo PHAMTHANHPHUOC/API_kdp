@@ -1,0 +1,16 @@
+{% load static %}
+<b-modal
+        id="modal-delete-niche"
+        centered
+        @ok="handleOkDeleteNiche"
+        ok-title="Delete"
+>
+    <div class="d-flex justify-content-center">
+        <img src="{% static 'images/icons/lulu/X.png' %}" />
+    </div>
+    <div class="d-flex justify-content-center">
+        <h2 > Are you sure?</h2>
+    </div>
+    <div class="text-lg-center ml-4 mr-4">Do you really want to delete Resource
+        <strong class="color-red" v-if="valueToDelete">[[valueToDelete.id]]</strong>? This process cannot be undone.</div>
+</b-modal>

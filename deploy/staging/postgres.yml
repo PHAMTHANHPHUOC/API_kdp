@@ -1,0 +1,19 @@
+volumes:
+  newmoon_staging_postgres_data: {}
+
+
+services:
+  postgres:
+    build:
+      context: ../..
+      dockerfile: ./deploy/staging/_compose/postgres/Dockerfile
+    image: newmoon_staging_postgres
+    container_name: newmoon_staging_postgres
+    restart: always
+    volumes:
+      - newmoon_staging_postgres_data:/var/lib/postgresql/data
+      - ../../backups:/backups
+    env_file:
+      - ./.envs/.postgres
+    ports:
+     - "5432:5432"

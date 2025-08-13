@@ -1,0 +1,137 @@
+{% load static %}
+<b-modal id="modal-edit-product" centered size="lg"
+         :title="'Edit Product'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalEditProduct"
+         @cancel="handleCancelModalEditProduct"
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}"/> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="form_product">
+
+        <b-form-group
+                label="Title :"
+                label-cols-sm="1"
+        >
+            <b-form-input v-model="form_product.title" disabled></b-form-input>
+        </b-form-group>
+        <div class="row">
+            <div class="col-6">
+                <b-form-group
+                        label="Author:"
+                        label-cols-sm="2"
+                >
+                    <b-form-input v-model="form_product.author" disabled></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col-6">
+                <b-form-group
+                        label="Asin:"
+                        label-cols-sm="2"
+                >
+                    <b-form-input v-model="form_product.asin" disabled></b-form-input>
+                </b-form-group>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <b-form-group
+                        label="Niches:"
+                        label-cols-sm="2"
+                >
+                    <multiselect
+                            v-model="value_niches"
+                            placeholder="Search or add a niches..."
+                            label="name"
+                            track-by="name"
+                            :options="option_niches"
+                            :taggable="true"
+                    >
+                    </multiselect>
+                </b-form-group>
+            </div>
+            <div class="col-6">
+                <b-form-group
+                        label="Ages:"
+                        label-cols-sm="2"
+                >
+                    <multiselect
+                            v-model="value_ages"
+                            placeholder="Search or add a ages..."
+                            label="name"
+                            track-by="name"
+                            :options="option_ages"
+                            :taggable="true"
+                    >
+                    </multiselect>
+                </b-form-group>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <b-form-group
+                        label="Trademark: "
+                        label-cols-sm="2"
+                >
+                    <multiselect
+                            v-model="value_TM_level"
+                            placeholder="Search or add a trademark level..."
+                            label="name"
+                            track-by="name"
+                            :options="option_TM_level"
+                            :taggable="true"
+                    >
+                    </multiselect>
+                </b-form-group>
+            </div>
+            <div class="col-6">
+                <b-form-group
+                        label="IDEA:"
+                        label-cols-sm="2"
+                >
+                    <b-form-input v-model="value_idea"></b-form-input>
+                </b-form-group>
+            </div>
+        </div>
+        <b-form-group label="Book Type:">
+            <multiselect
+                    v-model="value_book_type"
+                    placeholder="Search or add a book type..."
+                    label="code"
+                    track-by="code"
+                    :options="option_book_type"
+                    :taggable="true"
+            >
+            </multiselect>
+        </b-form-group>
+        <b-form-group label="Tags:">
+            <multiselect
+                    v-model="value_tags"
+                    tag-placeholder="Add this as new tag"
+                    placeholder="Search a tag..."
+                    label="name"
+                    track-by="id"
+                    :options="options_tags"
+                    :multiple="true"
+                    :taggable="true"
+            >
+            </multiselect>
+        </b-form-group>
+
+        <b-form-group label="Choose user" label-for="tags-with-dropdown">
+            <multiselect
+                    v-model="value_related_users"
+                    placeholder="search user"
+                    label="username"
+                    track-by="id"
+                    :options="options_related_users"
+                    :multiple="true"
+                    :taggable="true"
+            ></multiselect>
+        </b-form-group>
+    </div>
+
+</b-modal>
+

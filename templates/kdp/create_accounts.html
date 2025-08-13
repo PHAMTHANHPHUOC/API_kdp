@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | KDP Account{% endblock %}
+{% block content %}
+    <div id="vue-app">
+        {#    <main>#}
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Create KDP Account</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="create-account" >
+                                {% csrf_token %}
+                                {#  <form action="" method="post">#}
+                                {# {% bootstrap_form form_create_account form_group_class="form-group mr-4 mb-2" show_label=True  %}#}
+                                {# <input class="btn btn-success" type="submit" value="Submit" href="{% url 'kdp:list_account' %}">#}
+                                {# </form>#}
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <b-form-group label="UserName :" >
+                                                <b-form-input v-model="value_kdp_account.username" ></b-form-input>
+                                            </b-form-group>
+                                        </div>
+                                        <div class="col-6">
+                                            <b-form-group label="Browser :"  >
+                                                <multiselect
+                                                        v-model="value_browser"
+                                                        :options="options_browser"
+                                                        {# :custom-label="nameWithLang"#}
+                                                        placeholder="Search and select one ... "
+                                                        label="text"
+
+
+                                                        {# track-by="text"#}
+                                                >
+                                                </multiselect>
+                                            </b-form-group>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <b-form-group label="Password :" >
+                                                <b-form-input v-model="value_kdp_account.password" ></b-form-input>
+                                            </b-form-group>
+                                        </div>
+                                        <div class="col-6">
+                                            <b-form-group label="Bank Number :" >
+                                                <b-form-input
+                                                        v-model="value_kdp_account.bank_number"
+                                                        placeholder="Optional ( bắt buộc )"
+                                                        require
+                                                ></b-form-input>
+                                            </b-form-group>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <b-form-group label="Google 2FA :" >
+                                                <b-form-input v-model="value_kdp_account.google_2fa" ></b-form-input>
+                                            </b-form-group>
+                                        </div>
+                                        <div class="col-6">
+
+                                        </div>
+                                    </div>
+                                    <b-form-group label="Tags:">
+                                        <multiselect
+                                                v-model="value_tags"
+                                                tag-placeholder="Add this as new tag"
+                                                placeholder="Search or add a tag..."
+                                                label="name"
+                                                track-by="name"
+                                                :options="options_tags"
+                                                :multiple="true"
+                                                :taggable="true"
+                                                @tag="addTag">
+                                        </multiselect>
+                                    </b-form-group>
+                                    <div class="row">
+                                        <div class="col">
+                                            <b-form-group label="Note :" >
+                                                <b-form-textarea
+                                                        id="textarea"
+                                                        v-model="value_kdp_account.note"
+                                                        placeholder="Enter note..."
+                                                        rows="3"
+                                                        max-rows="6"
+                                                ></b-form-textarea>
+                                            </b-form-group>
+                                        </div>
+                                    </div>
+                                    <b-button variant="success" @click="handleCreateAccount">Submit</b-button>
+                                    <b-button class="ml-2" variant="danger" href="{% url 'kdp:list_account' %}">Cancel</b-button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {#    </main>#}
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+    <script type="text/javascript">
+        Vue.config.devtools = true
+        let vm = new Vue({
+            delimiters: ['[[', ']]'],
+            el: '#vue-app',
+            components: {Multiselect: window.VueMultiselect.default},
+            data:{
+                value_kdp_account:{
+                    username: null,
+                    password: null,
+                    google_2fa: null,
+                    browser_id: null,
+                    download_sale_version: 0,
+                    status: "active",
+                    note: null,
+                    bank_number: "",
+                    phone:null,
+                    bod:null,
+                    tags: [],
+                },
+                options_tags: [],
+                value_tags:[],
+                value_browser:[],
+                options_browser: {{ browser|safe }},
+                selected_status: null,
+                options_status:[
+                    { value: 'active', text: 'Active' },
+                    { value: 'suspended', text: 'Suspended' },
+                    { value: 'terminated', text: 'Terminated' },
+                ],
+            },
+            created(){
+                let _this = this
+                _this.getOptionTags()
+            },
+            methods: {
+                getOptionTags:function (){
+                    var _this = this
+                    let url = "{% url 'kdp:get_all_tags_kdp' %}"
+                    axios.get(url)
+                        .then(function(response){
+                            if (response.data) {
+                                _this.options_tags = response.data.tags
+                            }
+                        })
+                        .catch(function(error){
+                            console.log(error);
+                        })
+                },
+                handleCreateAccount:function (){
+                    let _this = this
+                    _this.value_kdp_account.browser_id = _this.value_browser.value
+                    let headers = {
+                        {#'Authorization': 'Bearer ',#}
+                        'content-type': 'application/json',
+                        'X-CSRFToken': "{{ csrf_token }}",
+                    }
+
+                    // Handle Tags
+                    let _list_tag =[]
+                    if (_this.value_tags) {
+                        for (let tag of _this.value_tags) {
+                            _list_tag.push(tag.name)
+                        }
+                    }
+                    _this.value_kdp_account.tags = _list_tag
+                    console.log(_this.value_kdp_account)
+                    axios.post('/api/kdp/accounts/create', _this.value_kdp_account , {headers:headers})
+                        .then(function(response){
+                            if (response.data) {
+                                {#console.log(response.data)#}
+                                console.log("Success !")
+                            }
+                            location.href = '/kdp/account/'
+                        })
+                        .catch(function(error){
+                            alert("Create Account KDP error. Contact the technical department.")
+                            console.log(error);
+                        })
+
+                },
+                addTag: function(newtag){
+                const tag = { name : newtag }
+                this.options_tags.push(tag)
+                this.value_tags.push(tag)
+                },
+            },
+        })
+    </script>
+{% endblock %}

@@ -1,0 +1,40 @@
+<b-modal id="modal-bulk-edit-supplier" centered size="lg"
+    :title="'Bulk Edit Supplier'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalBulkEditSupplier"
+>
+    <div class="bv-example-row" v-if="value_bulk_edit_supplier">
+        <div class="row">
+            <div class="col m-6">
+                    <b-form-group
+                            label="Phone :"
+                            label-cols-sm="3"
+                    >
+                        <b-form-input v-model="value_bulk_edit_supplier.phone"  ></b-form-input>
+                    </b-form-group>
+            </div>
+            <div class="col m-6">
+                   <b-form-group
+                            label="Address :"
+                            label-cols-sm="3"
+                    >
+                        <b-form-input v-model="value_bulk_edit_supplier.address"  ></b-form-input>
+                    </b-form-group>
+            </div>
+         </div>
+        <div class="row">
+            <div class="col">
+                <b-form-group label="Note :">
+                    <b-form-textarea
+                            id="textarea"
+                            v-model="value_bulk_edit_supplier.note"
+                            placeholder="Enter something..." rows="3"
+                            max-rows="6"
+                    ></b-form-textarea>
+                </b-form-group>
+            </div>
+        </div>
+    </div>
+</b-modal>
+

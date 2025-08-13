@@ -1,0 +1,41 @@
+{% load static %}
+<b-modal id="modal-edit-book-type" centered size="lg"
+    :title="'Edit Book Type'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalEditBookType"
+    @cancel="handleCancelModalEditBookType"
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}"/> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="editForm">
+        <b-row>
+            <b-col>
+                <b-form-group
+                        label="Type:"
+                        label-cols-sm="3">
+                    <b-form-input v-model="editForm.type"></b-form-input>
+                </b-form-group>
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                        label="Sub Type:"
+                        label-cols-sm="3">
+                    <b-form-input v-model="editForm.sub_type"></b-form-input>
+                </b-form-group>
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                        label="Code:"
+                        label-cols-sm="3">
+                    <b-form-input v-model="editForm.code"></b-form-input>
+                </b-form-group>
+            </b-col>
+        </b-row>
+    </div>
+</b-modal>

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | Finger{% endblock %}
+{% block extra_head %}
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+{% endblock %}
+{% block content %}
+    <div id="vue-app">
+{#    <main>#}
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Import Finger Browser By CSV</h4>
+                </div>
+                <div class="col-6">
+
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="import-finger" >
+                                <div class="container">
+                                    <form action="{% url "browser:import_browser_by_csv" %}" method="POST" enctype="multipart/form-data" class="form-horizontal">
+                                        {% csrf_token %}
+                                        <div>
+                                            <b-form-file
+                                                    v-model="file1"
+{#                                                    :state="Boolean(file1)"#}
+                                                    placeholder="Choose a file or drop it here..."
+                                                    drop-placeholder="Drop file here..."
+                                                    name="csv_file"
+                                            ></b-form-file>
+                                        </div>
+                                        <div class="text-right">
+                                            <a href="{% static 'upload/import_browser.csv' %}">
+                                                <img src="{% static 'images/icons/lulu/Download.png' %}" height="30px" width="30px" />
+                                                <u> download template import browser </u>
+                                            </a>
+                                        </div>
+                                        <div class="form-group mt-3">
+                                            <button class="btn btn-primary" > <span class="glyphicon glyphicon-upload" style="margin-right:5px;"></span>Submit </button>
+                                            <b-button class="ml-2" variant="danger" href="{% url 'browser:list_finger' %}">Cancel</b-button>
+                                        </div>
+                                    </form>
+                                    <b-progress v-if="!isHidden" :value="value_bar" :max="max" show-progress animated ></b-progress>
+                                    <b-modal
+                                            v-model="modalShow"
+                                            @ok="handleOkCompleted"
+                                            centered
+                                            ok-only
+                                    >
+{#                                       [[ content_modal ]]#}
+                                        <span v-html="content_modal"></span>
+                                    </b-modal>
+                                    {% if task_id%}
+                                        <p>[[openModal]]</p>
+{#                                        <p>{{ task_id }}</p>#}
+
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+{#    </main>#}
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+<script type="text/javascript">
+    Vue.config.devtools = true
+    let vm = new Vue({
+        delimiters: ['[[', ']]'],
+        el: '#vue-app',
+        data: {
+            file1: null,
+            value_bar:0,
+            max:100,
+            isHidden:true,
+            modalShow:false,
+            content_modal: null,
+        },
+        computed: {
+            openModal(){
+                let task_id = '{{ task_id }}'
+                this.SyncUserProgress(task_id)
+            },
+
+        },
+        methods:{
+            SyncUserProgress:function (task_id){
+                var _this = this
+                _this.isHidden = false
+                let url1 = "{% url 'browser:import_finger_status' %}"
+                let params1 = {}
+                params1['task_id'] = task_id
+                axios.get(url1, {params: params1} )
+                    .then(function (response) {
+                        {#console.log(response.data)#}
+                        var data = response.data
+                        if (data.message.toString() === "PENDING") {
+                            _this.value_bar += 5
+                            if(_this.value_bar > 96){
+                                _this.value_bar = 96
+                            }
+                            setTimeout(async() => {
+                                _this.SyncUserProgress(task_id)
+                            },3000)
+                                console.log('chua dau')
+                        }
+                        else {
+                            if (data.message == "SUCCESS") {
+                                console.log('done')
+                                _this.value_bar = 100
+                                _this.modalShow = true
+                                _this.content_modal = '' +
+                                    '<div class="d-flex justify-content-center">' +
+                                    '<img src="{% static "images/icons/lulu/Checkmark.png" %}" /> ' +
+                                    '</div> ' +
+                                    '<div class="d-flex justify-content-center"> ' +
+                                        '<span > Import <strong class="color-green">'+data.num_success +'</strong> Browser successful</span> ' +
+                                    '</div><div class="d-flex justify-content-center"> '+
+                                    '<span > Import <strong class="color-red">'+data.num_fail +'</strong> Browser fail</span> </div>'
+                                if(data.num_fail !== 0 ){
+                                    _this.content_modal += '<div>' +
+                                        '<span>Profile Fail : '+data.profile_fail+' </span>' +
+                                        ' </div'
+                                }
+                            }
+                            else{
+                                _this.modalShow = true
+                                _this.content_modal = '<div class="d-flex justify-content-center"> ' +
+                                    '<img src="{% static 'images/icons/lulu/X.png' %}" /> ' +
+                                    '</div> ' +
+                                    '<div class="d-flex justify-content-center"> ' +
+                                    '<h2 class="color-red" > Import CSV Browser Failed ?</h2> '
+
+                            }
+                        }
+                    })
+                    .catch(function (error) {
+                        console.log(error)
+                    })
+            },
+            handleOkCompleted:function (){
+                let _this = this
+                _this.isHidden = true
+                location.href = "/browser/fingers/"
+             },
+        },
+
+    });
+</script>
+{% endblock %}

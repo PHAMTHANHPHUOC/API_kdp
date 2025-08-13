@@ -1,0 +1,18 @@
+<b-modal id="modal-bulk-edit-version" centered size="lg"
+    :title="'Bulk Edit Version'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalBulkEditVersion"
+>
+    <b-form-group
+            label="Sale Version :"
+            label-cols-sm="4">
+        <b-form-input v-model="value_bulk_edit_sale_version"  type="number"></b-form-input>
+    </b-form-group>
+    <b-form-group
+            label="Auto Version :"
+            label-cols-sm="4">
+        <b-form-input v-model="value_bulk_edit_auto_version"  type="number"></b-form-input>
+    </b-form-group>
+
+</b-modal>

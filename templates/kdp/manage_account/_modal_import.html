@@ -1,0 +1,41 @@
+<b-modal
+        id="modal-import-google-sheet"
+        ref="modal"
+        title="Import Google Sheets"
+        @show="resetModal"
+        @hidden="resetModal"
+        @ok="handleOk"
+        no-close-on-backdrop
+        centered >
+    <form  ref="form" @submit.stop.prevent="handleSubmit">
+        <i class="fas fa-exclamation-triangle	" style="color: red"></i>
+        <small><b>Tutorial:</b> Before import, please share google sheet for api -<br><b>sheet-api-connect@intrepid-pagoda-345204.iam.gserviceaccount.com</b></small>
+        <br><a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vRKsSmvqL_zaCN-t6gy1bFnrR-0y7rl54ZfdfpwdVXddY-Oddkwh6mJTjr42YnHjtgrZP4_wwSV_c_H/pubhtml?gid=1512039624&single=true" target="_blank"> <i class='fas fa-hand-point-right'></i> Click here to get template import </a>
+        <hr>
+        <b-form-group
+                label="Sheets Id"
+                label-for="sheet-input"
+                invalid-feedback="Sheets ID is required"
+                :state="sheetState">
+            <b-form-input
+                    id="sheet-input"
+                    v-model="sheets_id"
+                    :state="sheetState"
+                    required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+                label="Sheet name"
+                label-for="sheet-name"
+                invalid-feedback="Sheets name is required"
+                :state="sheetState">
+            <b-form-input
+                    id="sheet-name"
+                    v-model="sheet_name"
+                    :state="sheetState"
+                    required
+            ></b-form-input>
+            <b-progress class="mt-2" v-if="!isHidden" :value="value_bar" :max="max" show-progress animated ></b-progress>
+        </b-form-group>
+    </form>
+</b-modal>

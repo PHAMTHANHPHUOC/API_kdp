@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | Personal Report{% endblock %}
+{% block extra_head %}
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+    <script type="text/javascript"
+            src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.34/moment-timezone-with-data.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.js"></script>
+    <!-- Include Date Range Picker -->
+    <script type="text/javascript" src="//cdn.jsdelivr.net/bootstrap.daterangepicker/2/daterangepicker.js"></script>
+    <link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/bootstrap.daterangepicker/2/daterangepicker.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue-apexcharts@1.6.2/dist/vue-apexcharts.min.js"></script>
+{% endblock %}
+
+{% block content %}
+    <div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Personal Report</h4>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6"><h5>Username  : [[username]]</h5></div>
+                                <div class="col-6"><h5>Position : [[position]]</h5></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6"><h5>Full Name : [[fullname]]</h5></div>
+                                <div class="col-6"><h5>Team : [[team]]</h5></div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-2">
+                                    <div class="card card-hover bg-info">
+                                        <div class="card-body">
+                                            <div class="d-flex">
+                                                <div class="mr-4 text-dark">
+                                                    <small>Total Sale</small>
+                                                    <h4 class="mb-0 text-dark">{{ total }}</h4>
+                                                </div>
+                                                <div class="chart ml-auto">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card card-hover bg-info">
+                                        <div class="card-body">
+                                            <div class="d-flex">
+                                                <div class="mr-4 text-dark">
+                                                    <small>Total Unit Solds</small>
+                                                    <h4 class="mb-0 text-dark">{{ total_units_sold }}</h4>
+                                                </div>
+                                                <div class="chart ml-auto">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% if request.user.is_superuser %}
+                                        <div class="card card-hover bg-info">
+                                            <div class="card-body">
+                                                <div class="d-flex">
+                                                    <div class="mr-4 text-dark">
+                                                        <small>Total Royalty</small>
+                                                        <h4 class="mb-0 text-dark">$[[totalRoyalty | numeral('0,0.00')
+                                                            ]]</h4>
+                                                    </div>
+                                                    <div class="chart ml-auto">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-10">
+                                    <div id="chart-sale">
+                                        <apexchart type="line" height="300" :options="chartOptionsSale"
+                                                   :series="dataSale"></apexchart>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <div id="filter">
+                                {% csrf_token %}
+                                <form action="" method="get" class="" autocomplete="off" id="form_filter">
+                                    <div class="form-inline mb-2 mt-2 mr-2 ml-2">
+                                        {% bootstrap_form filter.form form_group_class="form-group mr-4 mb-2" size="small" show_label=True %}
+                                    </div>
+                                    <div class="form-inline mb-4 mt-4 mr-4 ml-4">
+                                        {#                                      {% bootstrap_button 'Filter' button_type="submit" button_class="btn-sm btn-primary" %}#}
+                                        <b-button type="submit" class="btn btn-sm btn-primary"
+                                                  style="background-color: #007bff" @click="filter_personal_report">
+                                            Filter
+                                        </b-button>
+                                        <a class="btn btn-sm btn-outline-dark ml-2" id="personal_report_clear_publish"
+                                           href="/">Clear</a>
+                                    </div>
+                                </form>
+                            </div>
+                            <hr/>
+
+                            <div class="d-md-flex align-items-center">
+                            </div>
+                            {% render_table table %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; Newmoon. All Rights Reserved. <br/>Designed and Developed by <a href="#">Newmoon Team</a>.</p>
+        </footer>
+        <!-- Footer -->
+    </div>
+
+{% endblock %}
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+    <script type="text/javascript">
+        Vue.config.devtools = true
+        let vm = new Vue ({
+            delimiters: ['[[', ']]'],
+            el: '#vue-app',
+            components: {
+                Multiselect: window.VueMultiselect.default,
+                apexchart: window.VueApexCharts,
+            },
+            data: {
+                totalRoyalty: 0,
+                chartOptionsSale: {
+                    {#chart: {#}
+                    {#    toolbar: {#}
+                    {#        show: true#}
+                    {#    }},#}
+                    {#stroke: {width: [1, 1],},#}
+                    {#plotOptions: {#}
+                    {#    bar: {#}
+                    {#        columnWidth: '20%',#}
+                    {#    },},#}
+                    {#labels: ['0000'],#}
+                    {#tooltip: {#}
+                    {#    y: {#}
+                    {#        formatter: function (val) {#}
+                    {#            return val.toLocaleString ('en-US')#}
+                    {#        }}},#}
+                    {#dataLabels: {#}
+                    {#    enabled: true,#}
+                    {#    enabledOnSeries: [0]},#}
+                    {#yaxis: [#}
+                    {#    {#}
+                    {#        axisTicks: {show: true,},#}
+                    {#        axisBorder: {#}
+                    {#            show: true,#}
+                    {#            color: '#2962FF'#}
+                    {#        },#}
+                    {#        labels: {#}
+                    {#            style: {#}
+                    {#                colors: '#2962FF',#}
+                    {#            }#}
+                    {#        },#}
+                    {#        title: {#}
+                    {#            text: "Units Sold",#}
+                    {#            style: {#}
+                    {#                color: '#2962FF',#}
+                    {#            }},},#}
+                    {#    {% if request.user.is_superuser %}#}
+                    {#        {axisTicks: {show: true,},#}
+                    {#            axisBorder: {#}
+                    {#                show: true,#}
+                    {#                color: '#00d084'#}
+                    {#            },#}
+                    {#            labels: {#}
+                    {#                style: {#}
+                    {#                    colors: '#00d084',#}
+                    {#                }#}
+                    {#            },#}
+                    {#            title: {#}
+                    {#                text: "Royalty",#}
+                    {#                style: {#}
+                    {#                    color: '#00d084',#}
+                    {#                }},},#}
+                    {#    {% endif %}],#}
+
+                    chart: {
+                        type: 'line',
+                        height: 400,
+                        stacked: false,
+                        toolbar: {
+                            show: true
+                        }},
+                    stroke: {width: [3, 3, 3, 0, 0, 0],},
+                    plotOptions: {
+                        bar: { columnWidth: '30%', },},
+
+                    labels: ['0000'],
+                    dataLabels: {
+                        enabled: true,
+                        enabledOnSeries: [0, 1, 2]},
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val.toLocaleString ('en-US')
+                            }}},
+                },
+                dataSale: [],
+                value_related_user_filter: [],
+                options_related_users: [],
+                fullname : '',
+                username: '',
+                position: '',
+                team : '',
+
+            },
+            created() {
+                let _this = this
+                _this.getChartSale ()
+                {#_this.getAllOrder()#}
+                _this.getRelatedUser ()
+                _this.changeFilterRelatedUser ()
+            },
+            methods: {
+                getChartSale: function () {
+                    var _this = this
+                    let url = "{% url 'kdp:cal_chart_personal_report' %}";
+                    let data = new FormData ();
+
+                    for (let item of $ ("#form_filter").serializeArray ()) {
+                        data.append (item.name, item.value)
+                    }
+                    data.append ('csrfmiddlewaretoken', "{{ csrf_token }}")
+                    axios.post (url, data)
+                        .then (function (response) {
+                            if(response.data) {
+                                if(response.data.message === 'failed') {
+                                    _this.dataSale = [{data: [0]}]
+                                    _this.chartOptionsSale.labels = ['0000']
+                                    _this.fullname = response.data.fullname
+                                    _this.username = response.data.username
+                                    _this.position = response.data.position
+                                    _this.team = response.data.team
+                                } else {
+                                    {#console.log(response.data)#}
+                                    // Data chart
+                                    _this.dataSale = response.data.data_chart
+
+                                    // Total Royalty
+                                    _this.totalRoyalty = response.data.total_royalty
+
+                                    let len_cate = _this.chartOptionsSale.labels.length
+                                    for (let i = 0; i < len_cate; i++) {
+                                        _this.chartOptionsSale.labels.pop ()
+                                    }
+                                    for (let item of response.data.labels) {
+                                        _this.chartOptionsSale.labels.push (item)
+                                    }
+
+                                    _this.fullname = response.data.fullname
+                                    _this.username = response.data.username
+                                    _this.position = response.data.position
+                                    _this.team = response.data.team
+                                }
+                            }
+                        })
+                        .catch (function (error) {
+                            console.log (error);
+                        })
+                },
+                getRelatedUser: function () {
+                    var _this = this
+                    axios.get ('/api/user/list')
+                        .then (function (response) {
+                            if(response.data) {
+                                _this.options_related_users = response.data
+                            }
+                        })
+                        .catch (function (error) {
+                            console.log (error);
+                        })
+                },
+                filter_personal_report: function () {
+                    let _this = this
+                    $ ('input[id="id_related_user"]').val (_this.value_related_user_filter.username)
+                },
+                changeFilterRelatedUser: function () {
+                    let _this = this
+                    $ ('input[id="id_related_user"]').hide ()
+                    let parent_node = $ ('input[id*="id_related_user"]').parent ()
+                    parent_node.append ('<div class="display-inline">' +
+                        '<multiselect id="filter-related-user" v-model="value_related_user_filter" ' +
+                        'placeholder="search username.." label="username" ' +
+                        'track-by="username" :options="options_related_users" >' +
+                        ' </multiselect></div>')
+                    let value = $ ('input[id*="id_related_user"]').val ()
+                    if(value) {
+                        _this.value_related_user_filter = {username: value}
+                    }
+                },
+
+            },
+        })
+    </script>
+    <script>
+        $ ('input[id*="id_created_at"]').hide ()
+        var parent_node = $ ('input[id*="id_created_at"]').parent ()
+        parent_node.append ("<input type='text' name='date-range-time' class='form-control form-control-sm has-success' placeholder='Date Created ' />")
+
+        $ (document).ready (function () {
+            var formatDate = "MM/DD/YYYY"
+            var formatSaveDate = "YYYY-MM-DD"
+
+            var start = $ ('input[id="id_created_at_0"]').val ()
+            var end = $ ('input[id="id_created_at_1"]').val ()
+
+            if(start.length > 0 && end.length > 0) {
+                let s = moment (start, formatSaveDate).format (formatDate)
+                let e = moment (end, formatSaveDate).format (formatDate)
+                $ ('input[name="date-range-time"]').val (`${s} - ${e}`)
+            }
+
+            $ ('input[name="date-range-time"]').daterangepicker ({
+                    timePicker: true,
+                    timePicker24Hour: true,
+
+                    ranges: {
+                        'Today': [moment (), moment ()],
+                        'Yesterday': [moment ().subtract (1, 'days'), moment ().subtract (1, 'days')],
+                        'Last 7 Days': [moment ().subtract (6, 'days'), moment ()],
+                        'Last 15 Days': [moment ().subtract (14, 'days'), moment ()],
+                        'Last 30 Days': [moment ().subtract (29, 'days'), moment ()],
+                        'This Month': [moment ().startOf ('month'), moment ().endOf ('month')],
+                        'Last Month': [moment ().subtract (1, 'month').startOf ('month'), moment ().subtract (1, 'month').endOf ('month')]
+                    },
+                    autoUpdateInput: false,
+                    locale: {
+                        cancelLabel: 'Clear',
+                        format: formatDate,
+                    },
+                },
+                function (start, end, label) {
+                }
+            );
+
+            $ ('input[name="date-range-time"]').on ('apply.daterangepicker', function (ev, picker) {
+                $ ('input[id="id_created_at_0"]').val (picker.startDate.format (formatSaveDate))
+                $ ('input[id="id_created_at_1"]').val (picker.endDate.format (formatSaveDate))
+                $ ('input[name="date-range-time"]').val (picker.startDate.format (formatDate) + ' - ' + picker.endDate.format (formatDate))
+            });
+
+            $ ('input[name="date-range-time"]').on ('cancel.daterangepicker', function (ev, picker) {
+                //do something, like clearing an input
+                $ ('input[id="id_created_at_0"]').val ('');
+                $ ('input[id="id_created_at_1"]').val ('');
+                $ ('input[name="date-range-time"]').val ('');
+            });
+        })
+
+        {# Hide filter KDPTeam #}
+        {% if not request.user.is_superuser %}
+            $ ('select[id="id_kdp_account__team"]').hide ()
+            $ ('label[for="id_kdp_account__team"]').hide ()
+        {% endif %}
+        $ ('input[id="id_units_sold_0"]').attr ("placeholder", "Min").attr ('size', 5);
+        $ ('input[id="id_units_sold_1"]').attr ("placeholder", "Max").attr ('size', 5);
+    </script>
+
+    <script>
+        $ ('input[id*="id_publish_date"]').hide ()
+        var parent_node = $ ('input[id*="id_publish_date"]').parent ()
+        parent_node.append ("<input type='text' name='date-range-time_publish' class='form-control form-control-sm has-success' placeholder='Date Publish ' />")
+
+        $ (document).ready (function () {
+            var formatDate = "MM/DD/YYYY"
+            var formatSaveDate = "YYYY-MM-DD"
+
+            var start = $ ('input[id="id_publish_date_0"]').val ()
+            var end = $ ('input[id="id_publish_date_1"]').val ()
+
+            if(start.length > 0 && end.length > 0) {
+                let s = moment (start, formatSaveDate).format (formatDate)
+                let e = moment (end, formatSaveDate).format (formatDate)
+                $ ('input[name="date-range-time_publish"]').val (`${s} - ${e}`)
+            }
+
+            $ ('input[name="date-range-time_publish"]').daterangepicker ({
+                    timePicker: true,
+                    timePicker24Hour: true,
+
+                    ranges: {
+                        'Today': [moment (), moment ()],
+                        'Yesterday': [moment ().subtract (1, 'days'), moment ().subtract (1, 'days')],
+                        'Last 7 Days': [moment ().subtract (6, 'days'), moment ()],
+                        'Last 15 Days': [moment ().subtract (14, 'days'), moment ()],
+                        'Last 30 Days': [moment ().subtract (29, 'days'), moment ()],
+                        'This Month': [moment ().startOf ('month'), moment ().endOf ('month')],
+                        'Last Month': [moment ().subtract (1, 'month').startOf ('month'), moment ().subtract (1, 'month').endOf ('month')]
+                    },
+                    autoUpdateInput: false,
+                    locale: {
+                        cancelLabel: 'Clear',
+                        format: formatDate,
+                    },
+                },
+                function (start, end, label) {
+                }
+            );
+
+            $ ('input[name="date-range-time_publish"]').on ('apply.daterangepicker', function (ev, picker) {
+                $ ('input[id="id_publish_date_0"]').val (picker.startDate.format (formatSaveDate))
+                $ ('input[id="id_publish_date_1"]').val (picker.endDate.format (formatSaveDate))
+                $ ('input[name="date-range-time_publish"]').val (picker.startDate.format (formatDate) + ' - ' + picker.endDate.format (formatDate))
+            });
+
+            $ ('input[name="date-range-time_publish"]').on ('cancel.daterangepicker', function (ev, picker) {
+                //do something, like clearing an input
+                $ ('input[id="id_publish_date_0"]').val ('');
+                $ ('input[id="id_publish_date_1"]').val ('');
+                $ ('input[name="date-range-time_publish"]').val ('');
+            });
+        })
+        // List username
+        $ ('input[id="id_list_username"]').hide ()
+        var parent_node = $ ('input[id*="id_list_username"]').parent ()
+        {#parent_node.append("<input type='text' name='date-range-time' class='form-control form-control-sm has-success' placeholder='' />")#}
+        parent_node.append ("<textarea id='id_textarea_username' rows='2' style='width: 250px'></textarea>")
+        var value = $ ('input[id*="id_list_username"]').val ().split (',').join ('\n')
+        $ ('textarea#id_textarea_username').val (value);
+
+        // List asin
+        $ ('input[id="id_list_asin"]').hide ()
+        var parent_node_asin = $ ('input[id*="id_list_asin"]').parent ()
+        {#parent_node.append("<input type='text' name='date-range-time' class='form-control form-control-sm has-success' placeholder='' />")#}
+        parent_node_asin.append ("<textarea id='id_textarea_asin' rows='2' style='width: 250px'></textarea>")
+        var value_asin = $ ('input[id*="id_list_asin"]').val ().split (',').join ('\n')
+        $ ('textarea#id_textarea_asin').val (value_asin);
+
+        $ ("button[type=submit]").click (function () {
+            var message = $ ('textarea#id_textarea_username').val ();
+            message = message.split ('\n').join (',')
+            $ ('input[id="id_list_username"]').val (message)
+
+            // asin
+            var message_asin = $ ('textarea#id_textarea_asin').val ();
+            message_asin = message_asin.split ('\n').join (',')
+            $ ('input[id="id_list_asin"]').val (message_asin)
+        })
+    </script>
+{#  Clear Filter #}
+    <script>
+        document.getElementById ('personal_report_clear_publish').setAttribute ('href', url_personal_report)
+    </script>
+{% endblock %}

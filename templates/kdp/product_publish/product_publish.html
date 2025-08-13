@@ -1,0 +1,895 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Eoffice | Products{% endblock %}
+
+{% block extra_head %}
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+
+    <script type="text/javascript" src="//cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script type="text/javascript" src="//cdn.jsdelivr.net/bootstrap.daterangepicker/2/daterangepicker.js"></script>
+    <link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/bootstrap.daterangepicker/2/daterangepicker.css"/>
+{% endblock %}
+
+{% block content %}
+    <div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Products</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="filter" class="d-md-flex align-items-center justify-content-between">
+                                <div class="flex-grow-1">
+                                    {% csrf_token %}
+                                    <form action="" method="get" class="" autocomplete="off" id="form_filter">
+                                        <div class="form-inline mb-2 mt-2 mr-2 ml-2">
+                                            {% bootstrap_form filter.form form_group_class="form-group mr-4 mb-2" size="small" show_label=True %}
+                                        </div>
+                                        <div class="d-flex align-items-center mb-2 mt-4 mr-4 ml-4">
+                                            <b-button type="submit" class="btn btn-sm btn-primary"
+                                                    style="background-color: #007bff" @click="filter_product_publish">
+                                                Filter
+                                            </b-button>
+                                            <a class="btn btn-sm btn-outline-dark ml-2"
+                                            href="{% url 'kdp:list_product_publish' %}">Clear</a>
+                                            
+                                            <div class="ml-auto">
+                                                <b-dropdown right text="Quick Filters" size="sm" variant="info">
+                                                    <b-dropdown-item>
+                                                        <b-button size="sm" variant="info" @click="filterProductsWithSales">
+                                                            Products with Sales
+                                                        </b-button>
+                                                    </b-dropdown-item>
+                                                    <b-dropdown-item>
+                                                        <b-button size="sm" variant="info" @click="filterProductsWoSales">
+                                                            Products w/o Sales
+                                                        </b-button>
+                                                    </b-dropdown-item>
+                                                </b-dropdown>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <hr/>
+                            <div class="d-md-flex align-items-center">
+                                <div>
+                                    <p class="card-subtitle">{{ total }} products
+                                        |
+                                        <b-form-checkbox
+                                                id="checkbox-group-1"
+                                                name="select-all"
+                                                v-model="select_all"
+                                        >
+                                            Select all
+                                        </b-form-checkbox>
+
+                                        <b-dropdown right text="Bulk Actions" :disabled="!select_all" size="sm"
+                                                    variant="info">
+                                            {% if request.user.role == 'leader' or request.user.is_superuser %}
+                                                <b-dropdown-item>
+                                                    <b-button :disabled="!select_all" size="sm" variant="info"
+                                                              @click="openBulkEditProduct">Bulk Edit
+                                                    </b-button>
+                                                </b-dropdown-item>
+                                                <b-dropdown-item>
+                                                    <b-button :disabled="!select_all" size="sm" variant="info"
+                                                              @click="handleExportCsv">Export CSV
+                                                    </b-button>
+                                                </b-dropdown-item>
+                                                <b-dropdown-item>
+                                                    <b-button :disabled="!select_all" size="sm" variant="info"
+                                                              @click="openImportProductInfoModal">Import Product Info
+                                                    </b-button>
+                                                </b-dropdown-item>
+                                                <b-dropdown-item>
+                                                    <b-button :disabled="!select_all" size="sm" variant="danger"
+                                                              @click="openBulkDeleteTags">Bulk Delete Tags
+                                                    </b-button>
+                                                </b-dropdown-item>
+                                            {% endif %}
+                                            </b-dropdown-item>
+                                        </b-dropdown>
+                                    </p>
+                                </div>
+                                <div class="ml-auto">
+                                    <div v-if="total_status">
+                                        <b v-if="total_status.total_units_sold"><span class="text-info">Total Units Sold: </span> [[ total_status.total_units_sold | numeral('0,0') ]] |</b>
+                                        <b v-if="total_status.Live"> <span class="text-success">Live: </span>[[
+                                            total_status.Live | numeral('0,0') ]] |</b>
+                                        <b v-if="total_status.InReview"> <span
+                                                style="color: rgb(196, 85, 0)">In Review: </span>[[
+                                            total_status.InReview | numeral('0,0') ]] |</b>
+                                        <b v-if="total_status.Blocked"> <span class="text-danger">Blocked: </span>[[
+                                            total_status.Blocked | numeral('0,0') ]] |</b>
+                                        <b v-if="total_status.Draft"> <span
+                                                style="color: rgb(15, 17, 17)">Draft: </span>[[ total_status.Draft |
+                                            numeral('0,0') ]] |</b>
+                                        <b v-if="total_status.DraftUnavailable"> <span
+                                                style="color: #bb19d4">Draft Unavailable: </span>[[ total_status.DraftUnavailable |
+                                            numeral('0,0') ]] |</b>
+                                        <b v-if="total_status.DraftUnpublished"> <span
+                                                style="color: #fcdb03">Draft Unpublished: </span>[[ total_status.DraftUnpublished |
+                                            numeral('0,0') ]]</b>
+                                    </div>
+
+                                    <span v-else><img src="{% static 'images/loading/running.gif' %}" width=40px"/> loading...</span>
+                                </div>
+                            </div>
+                            <hr/>
+                            {% render_table table %}
+                        </div>
+                        {#<div class="card-footer">#}
+                        {# {% include 'browser/_pagination_bootstrap.html' %}#}
+                        {# </div>#}
+                    </div>
+                </div>
+            </div>
+            <!-- RESULT ENDED -->
+        </div>
+        <!-- MODAL EDIT PRODUCT -->
+        {% include "kdp/product_publish/_modal_edit_product_publish.html" %}
+        <!-- MODAL EDIT PRODUCT ENDED -->
+
+        <!-- MODAL BULK EDIT PRODUCT -->
+        {% include "kdp/product_publish/_modal_bulk_edit_product_publish.html" %}
+        <!-- MODAL BULK EDIT PRODUCT ENDED -->
+
+        <!-- MODAL IMPORT PRODUCT INFO -->
+        {% include "kdp/product_publish/_modal_import_product_info.html" %}
+        <!-- MODAL IMPORT PRODUCT INFO ENDED -->
+
+        <!-- MODAL BULK DELETE PRODUCT TAG -->
+        {% include "kdp/product_publish/_modal_bulk_delete_product_tag.html" %}
+        <!-- MODAL BULK DELETE PRODUCT TAG ENDED -->
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; Newmoon. All Rights Reserved. <br/>Designed and Developed by <a href="#">Newmoon Team</a>.</p>
+        </footer>
+        <!-- Footer -->
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+    <script type="text/javascript">
+        Vue.config.devtools = true
+        let vm = new Vue({
+            delimiters: ['[[', ']]'],
+            el: '#vue-app',
+            components: {Multiselect: window.VueMultiselect.default},
+            data: {
+                form_product: null,
+                productTagOptions: [],
+                accountTagOptions: [],
+                bookTypeOptions: [],
+                isLoading: true,
+                editTemp: {
+                    tags: [],
+                    bookType: {},
+                    relatedUsers: [],
+                },
+                select_all: false,
+                bulkEditTemp: {
+                    tags: [],
+                    bookType: {},
+                    relatedUsers: [],
+                },
+                importProductInfoTemp: {
+                    employeeSheetId: '',
+                    employeeSheetName: '',
+                    productInfoSheetId: '',
+                    productInfoSheetNames: '',
+                },
+                isImportProductInfoFormValid: null,
+                relatedUserOptions: [],
+                participantsOptions: [],
+                participantFilterValue: [],
+                value_delete_tags: [],
+                total_status: null,
+                product_tags: [],
+                account_tags: [],
+            },
+            created() {
+                let _this = this
+                _this.getProductTagOptions()
+                _this.getAccountTagOptions()
+                _this.getBookTypeOptions()
+                _this.getRelatedUserOptions()
+                _this.calKDPProductPublish()
+                _this.changeProductTagFilter()
+                _this.changeAccountTagFilter()
+                _this.getParticipants()
+                _this.filterByParticipant()
+            },
+            methods: {
+                getProductTagOptions: function () {
+                    var _this = this
+                    let url = "{% url 'kdp:get_all_product_tags' %}"
+                    axios.get(url)
+                        .then(function (response) {
+                            if (response.data) {
+                                _this.productTagOptions = response.data.tags
+                                _this.productTagOptions.push({'id': 0, 'name': 'No Tag'})
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                },
+                getAccountTagOptions: function () {
+                    var _this = this
+                    let url = "{% url 'kdp:get_all_tags_kdp' %}"
+                    axios.get(url)
+                        .then(function (response) {
+                            if (response.data) {
+                                _this.accountTagOptions = response.data.tags
+                                _this.accountTagOptions.push({'id': 0, 'name': 'No Tag'})
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                },
+                getBookTypeOptions: function () {
+                    var _this = this
+                    let url = "{% url 'kdp:get_all_book_types' %}"
+                    axios.get(url)
+                        .then(function (response) {
+                            if (response.data) {
+                                _this.bookTypeOptions = [
+                                    {'id': 0, 'code': 'No Book Type'},
+                                    ...response.data.book_types
+                                ]
+                            }
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        })
+                },
+                getRelatedUserOptions: function () {
+                    var _this = this
+                    var url = "{% url 'kdp:get_user_in_team' %}"
+                    axios.get (url)
+                        .then (function (response) {
+                            if(response.data) {
+                                _this.relatedUserOptions = [
+                                    {
+                                        "email": "no_related_users",
+                                        "username": "No Participants"
+                                    },
+                                    ...response.data.result
+                                ]
+                            }
+                        })
+                        .catch (function (error) {
+                            console.log (error);
+                        })
+                },
+                getParticipants: function () {
+                    var _this = this
+                    var url = "{% url 'kdp:get_user_in_team' %}"
+                    axios.get (url)
+                        .then (function (response) {
+                            if(response.data) {
+                                _this.participantsOptions = [
+                                    {
+                                        "email": "no_participant",
+                                        "username": "No Participant"
+                                    },
+                                    ...response.data.result
+                                ]
+                            }
+                        })
+                        .catch (function (error) {
+                            console.log (error);
+                        })
+                },
+                filterByParticipant: function () {
+                    let _this = this
+                    $ ('input[id="id_participant"]').hide ()
+                    let parent_node = $ ('input[id*="id_participant"]').parent ()
+                    parent_node.append ('<div class="display-inline"><multiselect id="filter-participant" v-model="participantFilterValue" placeholder="search username.." label="username" track-by="username" :options="participantsOptions" > </multiselect></div>')
+                    let value = $ ('input[id*="id_participant"]').val ()
+                    if(value) {
+                        _this.participantFilterValue = {username: value}
+                    }
+                },
+                filterProductsWithSales: function () {
+                    $('#id_has_total_units_sold').val('has_total_units_sold').change()
+                },
+                filterProductsWoSales: function () {
+                    $('#id_has_total_units_sold').val('no_total_units_sold').change()
+                },
+                openEditModal: function (product_id) {
+                    var _this = this
+                    _this.$bvModal.show('modal-edit-product-publish')
+                    let url = "{% url 'kdp:get_info_product_publish' %}";
+                    let params = {}
+                    params['product_id'] = product_id
+                    axios.get(url, {params: params})
+                        .then(function (response) {
+                            _this.form_product = response.data
+                            // Handle Tags
+                            _this.editTemp = {
+                                tags: _this.form_product.tags,
+                                bookType: {
+                                    'id': _this.form_product.book_type.id,
+                                    'code': _this.form_product.book_type.code,
+                                },
+                                relatedUsers: _this.form_product.related_users,
+                            }
+
+                            _this.isLoading = false
+                        })
+                        .catch(function (error) {
+                            alert(error)
+                        })
+                },
+                handleCancelModalEditProductPublish: function () {
+                    let _this = this
+                    _this.isLoading = true
+                    _this.form_product = null
+                    _this.editTemp = {
+                        bookType: {},
+                        tags: [],
+                        relatedUsers: [],
+                    }
+                },
+                handleOkModalEditProductPublish: function () {
+                    var _this = this
+                    let url = "{% url 'kdp:update_product_publish' %}";
+                    var headers = {
+                        'content-type': 'application/json',
+                        'X-CSRFToken': "{{ csrf_token }}",
+                    }
+
+                    let data = new FormData();
+
+                    data.append('id', _this.form_product.id)
+                    //handle tags before update
+                    let _list_tag = []
+                    if (_this.editTemp.tags) {
+                        for (let tag of _this.editTemp.tags) {
+                            _list_tag.push(tag.id)
+                        }
+                    }
+                    data.append('tag_ids', _list_tag.join(","))
+
+                    // handle user before update
+                    let _list_user = []
+                    if (_this.editTemp.relatedUsers) {
+                        for (let user of _this.editTemp.relatedUsers) {
+                            _list_user.push(user.id)
+                        }
+                    }
+                    data.append('user_ids', _list_user.join(","))
+                    
+                    let book_type_id = _this.editTemp.bookType.id ? _this.editTemp.bookType.id : '-1'
+                    data.append('book_type_id', book_type_id)
+
+                    axios.post(url, data, {headers})
+                        .then(function (response) {
+                            window.location.reload()
+                        })
+                        .catch(function (error) {
+                            alert(error)
+                        })
+
+                },
+                addTag: function (newtag) {
+                    const tag = {name: newtag}
+                    this.productTagOptions.push(tag)
+                    this.editTemp.tags.push(tag)
+                },
+                resetModalBulkEditProductPublish() {
+                    this.bulkEditTemp = {
+                        tags: [],
+                        bookType: {},
+                        relatedUsers: [],
+                    }
+                },
+                openBulkEditProduct: function () {
+                    this.$bvModal.show('modal-bulk-edit-product-publish')
+                },
+                handleOkModalBulkEditProductPublish: function () {
+                    console.log('handleOkBulkEdit')
+                    if (!confirm('Are your sure?')) return;
+
+                    $.blockUI({
+                        message: '<h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>',
+                        css: {
+                            "border": '1px solid #aaa',
+                            "cursor": "wait",
+                            "textAlign": "center"
+                        }
+                    });
+
+                    var _this = this
+                    let url = "{% url 'kdp:bulk_edit_product_publish' %}"
+                    if (this.select_all) {
+                        let data = new FormData();
+                        for (let item of $("#form_filter").serializeArray()) {
+                            data.append(item.name, item.value)
+                        }
+                        data.append('csrfmiddlewaretoken', "{{ csrf_token }}")
+
+                        let _list_tag = []
+                        if (_this.bulkEditTemp.tags) {
+                            for (let tag of _this.bulkEditTemp.tags) {
+                                _list_tag.push(tag.id)
+                            }
+                        }
+                        data.append('tag_ids', _list_tag.join(","))
+
+                        let _list_user = []
+                        if (_this.bulkEditTemp.relatedUsers) {
+                            for (let user of _this.bulkEditTemp.relatedUsers) {
+                                _list_user.push(user.id)
+                            }
+                        }
+                        data.append('user_ids', _list_user.join(","))
+
+                        let book_type_id = (typeof _this.bulkEditTemp.bookType.id === 'number') ? _this.bulkEditTemp.bookType.id : '-1';
+                        data.append('book_type_id', book_type_id)
+                        
+                        axios.post(url, data)
+                            .then(function (response) {
+                                console.log(response.data)
+                                window.location.reload()
+                            })
+                            .catch(function (error) {
+                                alert(error)
+                            })
+                    } else {
+                        alert("You need to choice 'Select All'")
+                    }
+                },
+                openBulkDeleteTags: function () {
+                    this.$bvModal.show('modal-bulk-delete-product-tag')
+                },
+                handleOkModalBulkDeleteProductTag: function () {
+                    console.log('handleOkBulkDeleteProductTag')
+                    if (!confirm('Are your sure?')) return;
+
+                    $.blockUI({
+                        message: '<h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>',
+                        css: {
+                            "border": '1px solid #aaa',
+                            "cursor": "wait",
+                            "textAlign": "center"
+                        }
+                    });
+
+                    var _this = this
+                    let url = "{% url 'kdp:bulk_delete_product_publish_tag' %}"
+                    if (this.select_all) {
+                        let data = new FormData();
+                        for (let item of $("#form_filter").serializeArray()) {
+                            data.append(item.name, item.value)
+                        }
+                        data.append('csrfmiddlewaretoken', "{{ csrf_token }}")
+                        //hanlde tag
+                        let _list_tag = []
+                        if (_this.value_delete_tags) {
+                            for (let tag of _this.value_delete_tags) {
+                                _list_tag.push(tag.id)
+                            }
+                        }
+                        data.append('delete_tag', _list_tag.join(","))
+
+                        axios.post(url, data)
+                            .then(function (response) {
+                                console.log(response.data)
+                                window.location.reload()
+                            })
+                            .catch(function (error) {
+                                alert(error)
+                            })
+                    }
+                },
+                checkImportProductInfoFormValidity() {
+                    const isValid = this.$refs.importProductInfoForm.checkValidity()
+                    this.isImportProductInfoFormValid = isValid
+                    return isValid
+                },
+                openImportProductInfoModal: function () {
+                    this.$bvModal.show('modal-import-product-info')
+                },
+                handleImportProductInfoModalOk: function (bvModalEvt) {
+                    bvModalEvt.preventDefault()
+                    this.handleImportProductInfoModalSubmit()
+                },
+                handleImportProductInfoModalSubmit: function () {
+                    if(!this.checkImportProductInfoFormValidity()) {
+                        return
+                    }
+        
+                    var _this = this
+                    let url = "{% url 'kdp:import_product_info' %}"
+                    if (this.select_all) {
+                        let data = new FormData();
+                        for (let item of $("#form_filter").serializeArray()) {
+                            data.append(item.name, item.value)
+                        }
+                        data.append('csrfmiddlewaretoken', "{{ csrf_token }}")
+
+                        data.append('employee_sheet_id', _this.importProductInfoTemp.employeeSheetId)
+                        data.append('employee_sheet_name', _this.importProductInfoTemp.employeeSheetName)
+                        data.append('product_info_sheet_id', _this.importProductInfoTemp.productInfoSheetId)
+                        data.append('product_info_sheet_names', _this.importProductInfoTemp.productInfoSheetNames)
+                        this.isLoading = false
+                        axios.post(url, data)
+                            .then(function (response) {
+                                console.log(response.data)
+                                window.location.reload()
+                            })
+                            .catch(function (error) {
+                                alert(error)
+                            })
+                    } else {
+                        alert("You need to choose 'Select All'")
+                    }
+                },
+                handleImportProductInfoModalCancel: function () {
+                    let _this = this
+                    _this.isLoading = true
+                    _this.importProductInfoTemp = {
+                        employeeSheetId: '',
+                        employeeSheetName: '',
+                        productInfoSheetId: '',
+                        productInfoSheetNames: '',
+                    }
+                    _this.isImportProductInfoFormValid = null
+                },
+                calKDPProductPublish: function () {
+                    let _this = this
+
+                    let url = "{% url 'kdp:cal_status_product_publish' %}";
+                    let data = new FormData();
+
+                    for (let item of $("#form_filter").serializeArray()) {
+                        data.append(item.name, item.value)
+                    }
+                    data.append('csrfmiddlewaretoken', "{{ csrf_token }}")
+
+                    axios.post(url, data)
+                        .then(function (response) {
+                            _this.total_status = response.data
+                            _this.total_status['InReview'] = _this.total_status['In review']
+                            _this.total_status['DraftUnpublished'] = _this.total_status['Draft unpublished']
+                            _this.total_status['DraftUnavailable'] = _this.total_status['Draft unavailable']
+                        })
+                        .catch(function (error) {
+                            console.log(error)
+                        })
+                },
+                changeProductTagFilter: function () {
+                    let _this = this
+                    $('input[id="id_product_tag"]').hide()
+                    let parent_node = $('input[id*="id_product_tag"]').parent()
+                    parent_node.append('<div class="display-inline"><multiselect id="filter-product-tag" v-model="product_tags" tag-placeholder="Add this as new tag" placeholder="Search tag..." label="name"track-by="name" :options="productTagOptions" :multiple="true" :taggable="true" > </multiselect></div>')
+                    let value = $('input[id*="id_product_tag"]').val().split(',')
+                    for (let tags of value) {
+                        if (tags) {
+                            const tag = {name: tags}
+                            _this.product_tags.push(tag)
+                        }
+                    }
+                },
+                changeAccountTagFilter: function () {
+                    let _this = this
+                    $ ('input[id="id_account_tag"]').hide ()
+                    let parent_node = $ ('input[id*="id_account_tag"]').parent ()
+                    parent_node.append ('<div class="display-inline" id="search-tag"><multiselect v-model="account_tags" tag-placeholder="Add this as new tag" placeholder="Search tag..." label="name" track-by="name" :options="accountTagOptions" :multiple="true" :taggable="true" > </multiselect></div>')
+                    document.getElementById ('search-tag').insertAdjacentHTML ('afterend', '<input type="checkbox" id="tag-or" name="tag-or" value="has_or" style="margin:0px 5px 0px 10px"> <label for="tag-or"> OR |</label>')
+                    let value = $ ('input[id*="id_account_tag"]').val ().split (',')
+                    var isCheckOr = value.pop ()
+                    if(isCheckOr == 'true') {
+                        $ ('input[id="tag-or"]').attr ('checked', 'checked')
+                    }
+                    for (let tags of value) {
+                        if(tags) {
+                            const tag = {name: tags}
+                            _this.account_tags.push (tag)
+                        }
+                    }
+                },
+                filter_product_publish: function () {
+                    let _this = this
+                    let _list_tag = []
+                    if (_this.product_tags) {
+                        for (let tag of _this.product_tags) {
+                            _list_tag.push(tag.name)
+                        }
+                    }
+                    let joined_product_tags = _list_tag.join(",")
+
+                    let _account_tags = []
+                    if(_this.account_tags) {
+                        for (let tag of _this.account_tags) {
+                            _account_tags.push (tag.name)
+                        }
+                        var tag_or = document.getElementById ('tag-or').checked
+                        _account_tags.push (tag_or)
+                    }
+                    let joined_account_tags = _account_tags.join (",")
+
+                    $('input[id="id_product_tag"]').val(joined_product_tags)
+                    $('input[id="id_account_tag"]').val(joined_account_tags)
+                    $ ('input[id="id_participant"]').val (_this.participantFilterValue.username)
+                },
+                handleExportCsv: function () {
+                    let url = "{% url 'kdp:kdp_products_products_export_csv' %}"
+                    $('#form_filter').attr("action", url)
+                    $('#form_filter').submit()
+                    $('#form_filter').attr("action", "")
+                },
+            }
+        });
+
+
+    </script>
+    <script>
+        {% comment %} Publish Date {% endcomment %}
+        $('input[id*="id_publish_date"]').hide()
+        var parent_node = $ ('input[id*="id_publish_date"]').parent()
+        parent_node.append ("<input type='text' name='publish-date-date-time-range' class='form-control form-control-sm has-success' placeholder='Publish Date ' />")
+
+        $(document).ready (function () {
+            var formatDate = "MM/DD/YYYY"
+            var formatSaveDate = "YYYY-MM-DD"
+
+            var start = $ ('input[id="id_publish_date_0"]').val ()
+            var end = $ ('input[id="id_publish_date_1"]').val ()
+
+            if (start.length > 0 && end.length > 0) {
+                let s = moment (start, formatSaveDate).format (formatDate)
+                let e = moment (end, formatSaveDate).format (formatDate)
+                $ ('input[name="publish-date-date-time-range"]').val (`${s} - ${e}`)
+            }
+
+            $('input[name="publish-date-date-time-range"]').daterangepicker ({
+                    timePicker: true,
+                    timePicker24Hour: true,
+                    // startDate: start,
+                    // endDate: end,
+
+                    ranges: {
+                        'Today': [moment (), moment ()],
+                        'Yesterday': [moment ().subtract (1, 'days'), moment ().subtract (1, 'days')],
+                        'Last 7 Days': [moment ().subtract (6, 'days'), moment ()],
+                        'Last 15 Days': [moment ().subtract (14, 'days'), moment ()],
+                        'Last 30 Days': [moment ().subtract (29, 'days'), moment ()],
+                        'This Month': [moment ().startOf ('month'), moment ().endOf ('month')],
+                        'Last Month': [moment ().subtract (1, 'month').startOf ('month'), moment ().subtract (1, 'month').endOf ('month')]
+                    },
+                    autoUpdateInput: false,
+                    locale: {
+                        cancelLabel: 'Clear',
+                        format: formatDate,
+                    },
+                },
+                function (start, end, label) {
+                    // $('input[id="id_publish_date_0"]').val(start.format(formatSaveDate))
+                    // $('input[id="id_publish_date_1"]').val(end.format(formatSaveDate))
+                    // $('input[name="publish-date-date-time-range"]').val(start.format(formatDate) + ' - ' + end.format(formatDate))
+                }
+            );
+
+            $('input[name="publish-date-date-time-range"]').on ('apply.daterangepicker', function (ev, picker) {
+                $ ('input[id="id_publish_date_0"]').val (picker.startDate.format (formatSaveDate))
+                $ ('input[id="id_publish_date_1"]').val (picker.endDate.format (formatSaveDate))
+                $ ('input[name="publish-date-date-time-range"]').val (picker.startDate.format (formatDate) + ' - ' + picker.endDate.format (formatDate))
+            });
+
+            $('input[name="publish-date-date-time-range"]').on ('cancel.daterangepicker', function (ev, picker) {
+                //do something, like clearing an input
+                $ ('input[id="id_publish_date_0"]').val ('');
+                $ ('input[id="id_publish_date_1"]').val ('');
+                $ ('input[name="publish-date-date-time-range"]').val ('');
+            });
+        })
+
+        $ ('input[id="id_total_units_sold_0"]').attr ("placeholder", "Min").attr ('size', 5);
+        $ ('input[id="id_total_units_sold_1"]').attr ("placeholder", "Max").attr ('size', 5);
+
+        {% comment %} Last Edit Date {% endcomment %}
+        $('input[id*="id_last_edit_date"]').hide()
+        var parent_node = $('input[id*="id_last_edit_date"]').parent()
+        parent_node.append("<input type='text' name='last-edit-date-date-time-range' class='form-control form-control-sm has-success' placeholder='Modified Date ' />")
+
+        $(document).ready(function () {
+            var formatDate = "MM/DD/YYYY"
+            var formatSaveDate = "YYYY-MM-DD"
+
+            var start = $('input[id="id_last_edit_date_0"]').val()
+            var end = $('input[id="id_last_edit_date_1"]').val()
+
+            if (start.length > 0 && end.length > 0) {
+                let s = moment(start, formatSaveDate).format(formatDate)
+                let e = moment(end, formatSaveDate).format(formatDate)
+                $('input[name="last-edit-date-date-time-range"]').val(`${s} - ${e}`)
+            }
+
+            $('input[name="last-edit-date-date-time-range"]').daterangepicker({
+                    timePicker: true,
+                    timePicker24Hour: true,
+                    // startDate: start,
+                    // endDate: end,
+
+                    ranges: {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 15 Days': [moment().subtract(14, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                    },
+                    autoUpdateInput: false,
+                    locale: {
+                        cancelLabel: 'Clear',
+                        format: formatDate,
+                    },
+                },
+                function (start, end, label) {
+                }
+            );
+
+            $('input[name="last-edit-date-date-time-range"]').on('apply.daterangepicker', function (ev, picker) {
+                $('input[id="id_last_edit_date_0"]').val(picker.startDate.format(formatSaveDate))
+                $('input[id="id_last_edit_date_1"]').val(picker.endDate.format(formatSaveDate))
+                $('input[name="last-edit-date-date-time-range"]').val(picker.startDate.format(formatDate) + ' - ' + picker.endDate.format(formatDate))
+            });
+
+            $('input[name="last-edit-date-date-time-range"]').on('cancel.daterangepicker', function (ev, picker) {
+                //do something, like clearing an input
+                $('input[id="id_last_edit_date_0"]').val('');
+                $('input[id="id_last_edit_date_1"]').val('');
+                $('input[name="last-edit-date-date-time-range"]').val('');
+            });
+        })
+        {% comment %} Release Date {% endcomment %}
+        $('input[id*="id_release_date"]').hide()
+        var parent_node = $('input[id*="id_release_date"]').parent()
+        parent_node.append("<input type='text' name='release-date-date-time-range' class='form-control form-control-sm has-success' placeholder='Submitted Date ' />")
+
+        $(document).ready(function () {
+            var formatDate = "MM/DD/YYYY"
+            var formatSaveDate = "YYYY-MM-DD"
+
+            var start = $('input[id="id_release_date_0"]').val()
+            var end = $('input[id="id_release_date_1"]').val()
+
+            if (start.length > 0 && end.length > 0) {
+                let s = moment(start, formatSaveDate).format(formatDate)
+                let e = moment(end, formatSaveDate).format(formatDate)
+                $('input[name="release-date-date-time-range"]').val(`${s} - ${e}`)
+            }
+
+            $('input[name="release-date-date-time-range"]').daterangepicker({
+                    timePicker: true,
+                    timePicker24Hour: true,
+                    // startDate: start,
+                    // endDate: end,
+
+                    ranges: {
+                        'Today': [moment(), moment()],
+                        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+                        'Last 15 Days': [moment().subtract(14, 'days'), moment()],
+                        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+                        'This Month': [moment().startOf('month'), moment().endOf('month')],
+                        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+                    },
+                    autoUpdateInput: false,
+                    locale: {
+                        cancelLabel: 'Clear',
+                        format: formatDate,
+                    },
+                },
+                function (start, end, label) {
+                }
+            );
+
+            $('input[name="release-date-date-time-range"]').on('apply.daterangepicker', function (ev, picker) {
+                $('input[id="id_release_date_0"]').val(picker.startDate.format(formatSaveDate))
+                $('input[id="id_release_date_1"]').val(picker.endDate.format(formatSaveDate))
+                $('input[name="release-date-date-time-range"]').val(picker.startDate.format(formatDate) + ' - ' + picker.endDate.format(formatDate))
+            });
+
+            $('input[name="release-date-date-time-range"]').on('cancel.daterangepicker', function (ev, picker) {
+                //do something, like clearing an input
+                $('input[id="id_release_date_0"]').val('');
+                $('input[id="id_release_date_1"]').val('');
+                $('input[name="release-date-date-time-range"]').val('');
+            });
+        })
+        {# Hide filter KDPTeam #}
+        {% if not request.user.is_superuser %}
+            $('select[id="id_kdp_account__team"]').hide()
+            $('label[for="id_kdp_account__team"]').hide()
+        {% endif %}
+
+        // List asin
+        $('input[id="id_list_asin"]').hide()
+        let asin_parent_node = $('input[id*="id_list_asin"]').parent()
+        asin_parent_node.append("<textarea id='id_textarea_asin' rows='2' style='width: 250px'></textarea>")
+        let asin_values = $('input[id*="id_list_asin"]').val().split(',').join('\n')
+        $('textarea#id_textarea_asin').val(asin_values);
+
+        // List isbn
+        $ ('input[id="id_list_isbn"]').hide ()
+        let isbn_parent_node = $ ('input[id*="id_list_isbn"]').parent()
+        isbn_parent_node.append ("<textarea id='id_textarea_isbn' rows='2' style='width: 250px'></textarea>")
+        let isbn_values = $ ('input[id*="id_list_isbn"]').val ().split (',').join ('\n')
+        $ ('textarea#id_textarea_isbn').val (isbn_values);
+
+        // List username
+        $('input[id="id_list_username"]').hide()
+        let username_parent_node = $('input[id*="id_list_username"]').parent()
+        username_parent_node.append("<textarea id='id_textarea_username' rows='2' style='width: 250px'></textarea>")
+        let username_values = $('input[id*="id_list_username"]').val().split(',').join('\n')
+        $('textarea#id_textarea_username').val(username_values);
+
+        // List id account
+        $('input[id="id_list_id_account"]').hide()
+        let account_id_parent_node = $('input[id*="id_list_id_account"]').parent()
+        account_id_parent_node.append("<textarea id='id_textarea_id_account' rows='2' style='width: 250px'></textarea>")
+        let account_id_values = $('input[id*="id_list_id_account"]').val().split(',').join('\n')
+        $('textarea#id_textarea_id_account').val(account_id_values);
+
+        // List author
+        $('input[id="id_list_author"]').hide()
+        let author_parent_node = $('input[id*="id_list_author"]').parent()
+        author_parent_node.append("<textarea id='id_textarea_author' rows='2' style='width: 250px'></textarea>")
+        let author_values = $('input[id*="id_list_author"]').val().split(',').join('\n')
+        $('textarea#id_textarea_author').val(author_values);
+
+        $("button[type=submit]").click(function () {
+            // asin
+            let list_asin = $('textarea#id_textarea_asin').val();
+            list_asin = list_asin.split('\n').join(',')
+            $('input[id="id_list_asin"]').val(list_asin)
+
+            // isbn
+            let list_isbn = $ ('textarea#id_textarea_isbn').val ();
+            list_isbn = list_isbn.split ('\n').join (',')
+            $ ('input[id="id_list_isbn"]').val (list_isbn)
+
+            // username
+            let list_username = $('textarea#id_textarea_username').val();
+            list_username = list_username.split('\n').join(',')
+            $('input[id="id_list_username"]').val(list_username)
+
+            //list id account
+            let list_account = $('textarea#id_textarea_id_account').val();
+            list_account = list_account.split('\n').join(',')
+            $('input[id="id_list_id_account"]').val(list_account)
+
+            // list author
+            let list_author = $('textarea#id_textarea_author').val();
+            list_author = list_author.split('\n').join(',')
+            $('input[id="id_list_author"]').val(list_author)
+        })
+    </script>
+    <script>
+        let list_filter = document.getElementsByClassName("form-group mr-4 mb-2 has-success")
+        list_filter[list_filter.length - 5].insertAdjacentHTML('afterend', '<br><br><hr>')
+    </script>
+{% endblock %}

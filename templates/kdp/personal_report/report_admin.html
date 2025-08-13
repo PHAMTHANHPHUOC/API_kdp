@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}DashBoard Personal Report {% endblock %}
+{% block extra_head %}
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue-apexcharts@1.6.2/dist/vue-apexcharts.min.js"></script>
+{% endblock %}
+{% block content %}
+    <div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Dashboard Personal Report</h4>
+
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="container-fluid">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-md-flex align-items-center">
+                                <div>
+                                    <h4 class="card-title">Individual Performance ( Last updated : [[updated]])</h4>
+                                </div>
+                                <div class="ml-auto mb-2">
+{#                                    {% if request.user.is_superuser %}#}
+                                        <b-form-select style="width: 100px" v-model="selectedTeamTopMember"
+                                                       :options="optionSelectedTeam"
+                                                       @change="getDataTopMember"></b-form-select>
+{#                                    {% endif %}#}
+                                    <b-form-select style="width: 150px" v-model="selectedDateTopMember"
+                                                   :options="optionsSelectDate"
+                                                   @change="getDataTopMember"></b-form-select>
+                                </div>
+                            </div>
+                            {#                            <div class="row">#}
+                            <template>
+                                <div style="border: solid 1px black">
+                                    <b-table sticky-header="500px"
+                                             small
+                                             :fields="fields"
+                                             :items="dataTopMember"
+                                             responsive="sm"
+                                             sort-icon-left
+                                             :sort-by.sync="sortBy"
+                                             :sort-desc.sync="sortDesc"
+                                             head-variant="light"
+                                             :no-border-collapse="true"
+                                             striped hover
+                                    >
+                                        <template #cell(STT)="data">
+                                            [[ data.index + 1 ]]
+                                        </template>
+                                        <template #cell(kdp_product__related_users__username)="data">
+                                            <div v-if="data.item.kdp_product__related_users__role == 'rnd'">
+                                                <p style="color:#33CC33">
+                                                    [[data.item.kdp_product__related_users__username]]</p>
+                                            </div>
+                                            <div v-else-if="data.item.kdp_product__related_users__role == 'designer'">
+                                                <p style="color:#FF00FF">
+                                                    [[data.item.kdp_product__related_users__username]]</p>
+                                            </div>
+                                            <div v-else-if="data.item.kdp_product__related_users__role == 'publisher'">
+                                                <p style="color:#0000FF">
+                                                    [[data.item.kdp_product__related_users__username]]</p>
+                                            </div>
+                                            <div v-else-if="data.item.kdp_product__related_users__role == 'indexer'">
+                                                <p style="color:#808000">
+                                                    [[data.item.kdp_product__related_users__username]]</p>
+                                            </div>
+                                            <div v-else>
+                                                <p>[[data.item.kdp_product__related_users__username]]</p>
+                                            </div>
+                                        </template>
+                                        <template #cell(kdp_product__related_users__role)="data">
+                                            <div v-if="data.item.kdp_product__related_users__role == 'rnd'">
+                                                <p style="color:#33CC33">
+                                                    [[data.item.kdp_product__related_users__role]]</p>
+                                            </div>
+                                            <div v-else-if="data.item.kdp_product__related_users__role == 'designer'">
+                                                <p style="color:#FF00FF">
+                                                    [[data.item.kdp_product__related_users__role]]</p>
+                                            </div>
+                                            <div v-else-if="data.item.kdp_product__related_users__role == 'publisher'">
+                                                <p style="color:#0000FF">
+                                                    [[data.item.kdp_product__related_users__role]]</p>
+                                            </div>
+                                            <div v-else-if="data.item.kdp_product__related_users__role == 'indexer'">
+                                                <p style="color:#808000">
+                                                    [[data.item.kdp_product__related_users__role]]</p>
+                                            </div>
+                                            <div v-else>
+                                                <p>[[data.item.kdp_product__related_users__role]]</p>
+                                            </div>
+                                        </template>
+                                        <template #cell(product)="data">
+                                            <div><span class="color-green">[[ data.item.live]]</span> - <span class="color-red">[[data.item.die]]</span></div>
+                                        </template>
+                                    </b-table>
+                                </div>
+                            </template>
+                            <hr>
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <h4 class="card-title">RnD</h4>
+                                    <div style="border: solid 1px black">
+                                        <b-table sticky-header="500px"
+                                                 small
+                                                 :fields="fields"
+                                                 :items="dataRnD"
+                                                 responsive="sm"
+                                                 sort-icon-left
+                                                 :sort-by.sync="sortBy"
+                                                 :sort-desc.sync="sortDesc"
+                                                 head-variant="light"
+                                                 :no-border-collapse="true"
+                                                 striped hover
+                                        >
+                                            <template #cell(STT)="data">
+                                                [[ data.index + 1 ]]
+                                            </template>
+                                            <template #cell(kdp_product__related_users__username)="data">
+                                                <div v-if="data.item.kdp_product__related_users__role == 'rnd'">
+                                                    <p style="color:#33CC33">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'designer'">
+                                                    <p style="color:#FF00FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'publisher'">
+                                                    <p style="color:#0000FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'indexer'">
+                                                    <p style="color:#808000">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else>
+                                                    <p>[[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                            </template>
+                                            <template #cell(product)="data">
+                                                <div><span class="color-green">[[ data.item.live]]</span> - <span class="color-red">[[data.item.die]]</span></div>
+                                            </template>
+                                        </b-table>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <h4 class="card-title">Designer</h4>
+                                    <div style="border: solid 1px black">
+                                        <b-table sticky-header="500px"
+                                                 small
+                                                 :fields="fields"
+                                                 :items="dataDesigner"
+                                                 responsive="sm"
+                                                 sort-icon-left
+                                                 :sort-by.sync="sortBy"
+                                                 :sort-desc.sync="sortDesc"
+                                                 head-variant="light"
+                                                 :no-border-collapse="true"
+                                                 striped hover
+                                        >
+                                            <template #cell(STT)="data">
+                                                [[ data.index + 1 ]]
+                                            </template>
+                                            <template #cell(kdp_product__related_users__username)="data">
+                                                <div v-if="data.item.kdp_product__related_users__role == 'rnd'">
+                                                    <p style="color:#33CC33">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'designer'">
+                                                    <p style="color:#FF00FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'publisher'">
+                                                    <p style="color:#0000FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'indexer'">
+                                                    <p style="color:#808000">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else>
+                                                    <p>[[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                            </template>
+                                            <template #cell(product)="data">
+                                                <div><span class="color-green">[[ data.item.live]]</span> - <span class="color-red">[[data.item.die]]</span></div>
+                                            </template>
+                                        </b-table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-6">
+                                    <h4 class="card-title">Indexer</h4>
+                                    <div style="border: solid 1px black">
+                                        <b-table sticky-header="500px"
+                                                 small
+                                                 :fields="fields"
+                                                 :items="dataIndexer"
+                                                 responsive="sm"
+                                                 sort-icon-left
+                                                 :sort-by.sync="sortBy"
+                                                 :sort-desc.sync="sortDesc"
+                                                 head-variant="light"
+                                                 :no-border-collapse="true"
+                                                 striped hover
+                                        >
+                                            <template #cell(STT)="data">
+                                                [[ data.index + 1 ]]
+                                            </template>
+                                            <template #cell(kdp_product__related_users__username)="data">
+                                                <div v-if="data.item.kdp_product__related_users__role == 'rnd'">
+                                                    <p style="color:#33CC33">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'designer'">
+                                                    <p style="color:#FF00FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'publisher'">
+                                                    <p style="color:#0000FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'indexer'">
+                                                    <p style="color:#808000">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else>
+                                                    <p>[[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                            </template>
+                                            <template #cell(product)="data">
+                                                <div><span class="color-green">[[ data.item.live]]</span> - <span class="color-red">[[data.item.die]]</span></div>
+                                            </template>
+                                        </b-table>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <h4 class="card-title">Publisher</h4>
+                                    <div style="border: solid 1px black">
+                                        <b-table sticky-header="500px"
+                                                 small
+                                                 :fields="fields"
+                                                 :items="dataPublisher"
+                                                 responsive="sm"
+                                                 sort-icon-left
+                                                 :sort-by.sync="sortBy"
+                                                 :sort-desc.sync="sortDesc"
+                                                 head-variant="light"
+                                                 :no-border-collapse="true"
+                                                 striped hover
+                                        >
+                                            <template #cell(STT)="data">
+                                                [[ data.index + 1 ]]
+                                            </template>
+                                            <template #cell(kdp_product__related_users__username)="data">
+                                                <div v-if="data.item.kdp_product__related_users__role == 'rnd'">
+                                                    <p style="color:#33CC33">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'designer'">
+                                                    <p style="color:#FF00FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'publisher'">
+                                                    <p style="color:#0000FF">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else-if="data.item.kdp_product__related_users__role == 'indexer'">
+                                                    <p style="color:#808000">
+                                                        [[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                                <div v-else>
+                                                    <p>[[data.item.kdp_product__related_users__username]]</p>
+                                                </div>
+                                            </template>
+                                            <template #cell(product)="data">
+                                                <div><span class="color-green">[[ data.item.live]]</span> - <span class="color-red">[[data.item.die]]</span></div>
+                                            </template>
+                                        </b-table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; Newmoon. All Rights Reserved. <br/>Designed and Developed by <a href="#">Newmoon Team</a>.</p>
+        </footer>
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+    <script type="text/javascript">
+        Vue.config.devtools = true
+        let vm = new Vue ({
+            delimiters: ['[[', ']]'],
+            el: '#vue-app',
+            components: {
+                apexchart: window.VueApexCharts,
+            },
+            data: {
+                optionSelectedTeam: [
+                    {value: 'all_team', text: "All Team"},
+                    {value: 'KDP01', text: "KDP01"},
+                    {value: 'KDP02', text: "KDP02"},
+                    {value: 'KDP03', text: "KDP03"},
+                ],
+                optionsSelectDate: [
+                    {value: '2_weeks', text: '2 weeks'},
+                    {value: 'this_month', text: 'This month'},
+                    {value: 'last_month', text: 'Last month'},
+                    {value: '3_months', text: 'Last 3 months'},
+                    {value: '6_months', text: 'Last 6 months'},
+                    {#{value: '12_months', text: 'Last 12 months'},#}
+                    {#{value: 'all_time', text: 'All time'},#}
+                ],
+                selectedTeamTopMember: 'all_team',
+                selectedDateTopMember: '2_weeks',
+                dataTopMember: [],
+                dataRnD: [],
+                dataDesigner: [],
+                dataIndexer: [],
+                dataPublisher: [],
+                fields: [
+                    'STT',
+                    {key: 'kdp_product__related_users__username', label: 'Username'},
+                    {key: 'kdp_product__related_users__role', label: 'Role', sortable: true},
+                    {key: 'team', label: 'Team'},
+                    {key: 'total_units', label: 'Total US', sortable: true},
+                    {key: 'product', label: 'Products (Live - Die)'},
+                    {#{key: 'die', label: 'Product Die', sortable: true},#}
+                    {% if request.user.is_superuser or request.user.role == 'leader' %}
+                        {key: 'total_royalty_USD', label: 'Total Royalty($)', sortable: true},
+                    {% endif %}
+                ],
+                sortBy: 'total_units',
+                sortDesc: true,
+                updated:'',
+            },
+            created() {
+                var _this = this
+                _this.getDataTopMember ()
+            },
+            methods: {
+                getDataTopMember: function () {
+                    var _this = this
+                    _this.dataTopMember = []
+                    let url = "{% url 'kdp:table_top_member' %}";
+                    let params = {}
+                    params['type'] = _this.selectedDateTopMember
+                    params['team'] = _this.selectedTeamTopMember
+                    axios.get (url, {params: params})
+                        .then (function (response) {
+                            if(response.data) {
+                                if(response.data.result === 'failed') {
+                                    _this.dataTopMember = []
+                                } else {
+                                    _this.dataTopMember = response.data.result
+                                    _this.dataRnD = response.data.table_rnd
+                                    _this.dataDesigner = response.data.table_designer
+                                    _this.dataIndexer = response.data.table_indexer
+                                    _this.dataPublisher = response.data.table_publisher
+                                    _this.updated = response.data.update
+
+                                }
+                            }
+                        })
+                        .catch (function (error) {
+                            console.log (error);
+                        })
+                },
+            },
+
+
+        })
+    </script>
+{% endblock %}

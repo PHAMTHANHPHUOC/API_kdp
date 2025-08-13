@@ -1,0 +1,96 @@
+<b-modal id="modal-bulk-edit-browser" centered size="lg"
+    :title="'Bulk Edit Browsers'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleBulkEdit"
+
+>
+    <div class="bv-example-row" v-if="value_bulk_edit" >
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Browser Type:"
+                    label-cols-sm="3"
+                >
+                    <b-form-select v-model="value_bulk_edit.browser_type"  :options="options_browser_type"></b-form-select>
+                </b-form-group>
+
+            </b-col>
+            <b-col>
+                <b-form-group
+                    label="Proxy Type:"
+                    label-cols-sm="3"
+                >
+                    <b-form-select v-model="value_bulk_edit.proxy_type"  :options="options_proxy_type"></b-form-select>
+                </b-form-group>
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Proxy Ip:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="value_bulk_edit.proxy_ip"></b-form-input>
+                </b-form-group>
+            </b-col>
+            <b-col>
+                <b-form-group
+                    label="Proxy Port:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="value_bulk_edit.proxy_port"></b-form-input>
+                </b-form-group>
+
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                {% if request.user.is_superuser%}
+                <b-form-group
+                    label="Proxy User:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="value_bulk_edit.proxy_user"></b-form-input>
+                </b-form-group>
+                {% endif %}
+
+            </b-col>
+            <b-col>
+                {% if request.user.is_superuser%}
+                <b-form-group
+                    label="Proxy Pass:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="value_bulk_edit.proxy_pass" ></b-form-input>
+                </b-form-group>
+                {% endif %}
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Tags:"
+                >
+                    <multiselect
+                            v-model="value_tags"
+                            tag-placeholder="Add this as new tag"
+                            placeholder="Search or add a tag..."
+                            label="name"
+                            track-by="name"
+                            :options="options_tags"
+                            :multiple="true"
+                            :taggable="true"
+                            @tag="addTag">
+                    </multiselect>
+                </b-form-group>
+                <b-form-group
+                        label="Note:"
+                >
+                    <b-form-textarea v-model="value_bulk_edit.note"></b-form-textarea>
+                </b-form-group>
+
+            </b-col>
+        </b-row>
+    </div>
+</b-modal>

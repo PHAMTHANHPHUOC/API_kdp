@@ -1,0 +1,22 @@
+<b-modal id="modal-bulk-edit-info" centered size="lg"
+    :title="'Bulk Edit Mail'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalBulkEditInfo"
+>
+    <div class="bv-example-row" v-if="value_bulk_edit_info">
+        <div class="row">
+            <div class="col">
+                <b-form-group label="Note :">
+                    <b-form-textarea
+                            id="textarea"
+                            v-model="value_bulk_edit_info.note"
+                            placeholder="Enter something..." rows="3"
+                            max-rows="6"
+                    ></b-form-textarea>
+                </b-form-group>
+            </div>
+        </div>
+    </div>
+</b-modal>
+

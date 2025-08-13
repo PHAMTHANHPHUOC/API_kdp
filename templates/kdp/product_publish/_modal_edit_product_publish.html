@@ -1,0 +1,74 @@
+{% load static %}
+<b-modal id="modal-edit-product-publish" centered size="lg"
+    :title="'Edit Product Publish'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalEditProductPublish"
+    @cancel="handleCancelModalEditProductPublish"
+>
+    <div v-if="isLoading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}"/> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="form_product">
+        <b-form-group
+            label="Title :"
+            label-cols-sm="1"
+        >
+            <b-form-input v-model="form_product.title" disabled></b-form-input>
+        </b-form-group>
+        <div class="row">
+            <div class="col-6">
+                <b-form-group
+                    label="Author:"
+                    label-cols-sm="2"
+                >
+                    <b-form-input v-model="form_product.author" disabled></b-form-input>
+                </b-form-group>
+            </div>
+            <div class="col-6">
+                <b-form-group
+                    label="Asin:"
+                    label-cols-sm="2"
+                >
+                    <b-form-input v-model="form_product.asin" disabled></b-form-input>
+                </b-form-group>
+            </div>
+        </div>
+        <b-form-group label="Tags:">
+            <multiselect
+                v-model="editTemp.tags"
+                tag-placeholder="Add this as new tag"
+                placeholder="Search a tag..."
+                label="name"
+                track-by="id"
+                :options="productTagOptions"
+                :multiple="true"
+                :taggable="true"
+            >
+            </multiselect>
+        </b-form-group>
+        <b-form-group label="Book Type:">
+            <multiselect
+                v-model="editTemp.bookType"
+                placeholder="Search an available book type..."
+                label="code"
+                track-by="code"
+                :options="bookTypeOptions"
+                :taggable="true"
+            >
+            </multiselect>
+        </b-form-group>
+        <b-form-group label="Choose Participants" label-for="tags-with-dropdown">
+            <multiselect
+                v-model="editTemp.relatedUsers"
+                placeholder="Search for participants..."
+                label="username"
+                track-by="id"
+                :options="relatedUserOptions"
+                :multiple="true"
+                :taggable="true"
+            ></multiselect>
+        </b-form-group>
+    </div>
+</b-modal>
+

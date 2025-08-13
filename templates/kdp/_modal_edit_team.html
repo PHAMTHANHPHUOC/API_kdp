@@ -1,0 +1,30 @@
+{% load static %}
+<b-modal id="modal-edit-team" centered size="lg"
+         :title="'Add Member'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalEditTeam"
+         @cancel="handleCancelModalEditTeam"
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="options_assign_user" >
+        <div class="row">
+            <div class="col">
+                    <b-form-group label="Choose Member" label-for="tags-with-dropdown">
+                        <multiselect
+                                v-model="value_assign_user_update"
+                                placeholder="search username"
+                                label="username"
+                                track-by="id"
+                                :options="options_assign_user"
+                                :multiple="true"
+                                :taggable="true"
+                        ></multiselect>
+                    </b-form-group>
+            </div>
+        </div>
+    </div>
+</b-modal>
+

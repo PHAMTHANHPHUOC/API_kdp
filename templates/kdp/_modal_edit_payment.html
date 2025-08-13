@@ -1,0 +1,57 @@
+{% load static %}
+<b-modal id="modal-edit-payment" centered size="lg"
+         :title="'Edit Payment'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalEditPayment"
+         @cancel="handleCancelModalEditPayment"
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="form_payment" >
+        <div class="row">
+            <div class="col">
+            {% if request.user.role == "leader" or request.user.is_superuser%}
+                    <b-form-group
+                            label="Status :"
+                            label-cols-sm="3"
+                            v-slot="{ ariaDescribedby }"
+                    >
+                        <b-form-radio-group
+                                id="btn-radios-2"
+                                v-model="selected_status"
+                                :options="options_status"
+                                :aria-describedby="ariaDescribedby"
+                                button-variant="outline-primary"
+                                size="sm"
+                                buttons
+                        ></b-form-radio-group>
+                    </b-form-group>
+                {% endif %}
+            </div>
+        </div>
+        <div class="row" v-show="form_payment.payout_amount">
+            <div class="col">
+                <b-form-group
+                        label="Payout amount: "
+                >
+                    <b-form-input v-model="form_payment.payout_amount" ></b-form-input> <b>[[form_payment.currency ]]</b>
+                </b-form-group>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <b-form-group label="Note :">
+                    <b-form-textarea
+                            id="textarea"
+                            v-model="form_payment.note"
+                            placeholder="Enter something..." rows="3"
+                            max-rows="6"
+                    ></b-form-textarea>
+                </b-form-group>
+            </div>
+        </div>
+    </div>
+</b-modal>
+

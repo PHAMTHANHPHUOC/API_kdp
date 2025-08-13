@@ -1,0 +1,54 @@
+<b-modal
+    id="modal-create-product-book_type"
+    ref="modal"
+    title="Create Product Book Type"
+    @show="resetModal"
+    @hidden="resetModal"
+    @ok="handleOk"
+    no-close-on-backdrop
+    centered >
+    <form  ref="form" @submit.stop.prevent="handleSubmit">
+        <b-form-group
+            label="Type:"
+            label-for="type-input"
+            invalid-feedback="Type is required"
+            :state="isValid"
+        >
+            <b-form-input
+                id="type-input"
+                v-model="createTemp.type"
+                :state="isValid"
+                placeholder="Coloring"
+                required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+            label="Sub Type:"
+            label-for="sub-type-input"
+            invalid-feedback="Sub Type is required"
+            :state="isValid"
+        >
+            <b-form-input
+                id="sub-type-input"
+                v-model="createTemp.subType"
+                :state="isValid"
+                placeholder="Midnight"
+                required
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+            label="Code:"
+            label-for="code-input"
+            invalid-feedback="Code is required"
+            :state="isValid"
+        >
+            <b-form-input
+                id="code-input"
+                v-model="createTemp.code"
+                :state="isValid"
+                placeholder="CLR-MID"
+                required
+            ></b-form-input>
+        </b-form-group>
+    </form>
+</b-modal>

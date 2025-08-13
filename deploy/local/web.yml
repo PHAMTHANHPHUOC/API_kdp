@@ -1,0 +1,86 @@
+volumes:
+  newmoon_local_postgres_data: {}
+  newmoon_local_mongo_data: {}
+
+
+services:
+  django:
+    build:
+      context: ../..
+      dockerfile: ./deploy/local/_compose/django/Dockerfile
+    image: newmoon_local_django
+    container_name: newmoon_local_django
+    links:
+      - postgres
+      - mongo
+    volumes:
+      - ../..:/app
+    env_file:
+      - ./.envs/.django
+    ports:
+      - "8000:8000"
+      - "5678:5678"
+    command: /start
+
+  redis:
+    image: redis:6-alpine
+    container_name: newmoon_local_redis
+
+  postgres:
+    build:
+      context: ../..
+      dockerfile: ./deploy/local/_compose/postgres/Dockerfile
+    image: newmoon_local_postgres
+    container_name: newmoon_local_postgres
+    volumes:
+      - newmoon_local_postgres_data:/var/lib/postgresql/data
+      - ../../backups:/backups
+    env_file:
+      - ./.envs/.postgres
+    ports:
+     - "5432:5432"
+
+  mongo:
+    image: mongo:7.0
+    container_name: newmoon_local_mongo
+    volumes:
+      - newmoon_local_mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: kdp
+    ports:
+      - "27017:27017"
+    command: mongod --bind_ip_all
+
+  celery:
+    build:
+      context: ../..
+      dockerfile: ./deploy/local/_compose/django/Dockerfile
+    image: newmoon_local_celery
+    container_name: newmoon_local_celery
+    links:
+      - postgres
+      - redis
+    volumes:
+      - ../..:/app
+    env_file:
+      - ./.envs/.django
+    ports:
+      - "5679:5679"
+    # command: > # this is to run debugger with celery
+    #   sh -c "python -m debugpy --wait-for-client --listen 0.0.0.0:5679 -m celery -A newmoon worker --loglevel=info --queues=celery,hard"
+    command: celery -A newmoon worker --loglevel=info --queues=celery,hard
+
+  celery_beat:
+    build:
+      context: ../..
+      dockerfile: ./deploy/local/_compose/django/Dockerfile
+    image: newmoon_local_celery_beat
+    container_name: newmoon_local_celery_beat
+    links:
+      - postgres
+      - redis
+    volumes:
+      - ../..:/app
+    env_file:
+      - ./.envs/.django
+    command: celery -A newmoon beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler

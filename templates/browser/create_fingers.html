@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | Finger{% endblock %}
+
+{% block extra_head %}
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+{% endblock %}
+{% block content %}
+<div id="vue-app">
+{#    <main>#}
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Create Finger Browser</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="create-finger" >
+                                <div class="container">
+                                <div class="form-row ">
+                                    <div class="col-md-4 mb-3">
+                                        <b-form-group label="Profile Name :" >
+                                            <b-form-input v-model="value_browser.profile_name" ></b-form-input>
+                                        </b-form-group>
+                                        <b-form-group label="Browser Type :" v-slot="{ ariaDescribedby_browser }">
+                                            <b-form-radio-group
+                                                    v-model="value_browser.browser_type"
+                                                    :options="options_browser_type"
+                                                    :aria-describedby="ariaDescribedby_browser"
+                                                    name="radio-inline-browser"
+                                            ></b-form-radio-group>
+                                        </b-form-group>
+                                    </div>
+                                    <div class="col mb-auto m-2 ml-xl-5">
+                                        <b-form-group label="Proxy Type :" v-slot="{ ariaDescribedby }">
+                                            <b-form-radio-group
+                                                    v-model="value_browser.proxy_type"
+                                                    :options="options_proxy_type"
+                                                    :aria-describedby="ariaDescribedby"
+                                                    name="radio-inline-proxy"
+                                            ></b-form-radio-group>
+                                        </b-form-group>
+                                        <div class="row">
+                                            <div class="col">
+                                                <b-form-group label="proxy_ip :" >
+                                                    <b-form-input v-model="value_browser.proxy_ip" ></b-form-input>
+                                                </b-form-group>
+                                                <b-form-group label="proxy_user :">
+                                                    <b-form-input v-model="value_browser.proxy_user" ></b-form-input>
+                                                </b-form-group>
+                                            </div>
+                                            <div class="col">
+                                                <b-form-group label="proxy_port :">
+                                                    <b-form-input v-model="value_browser.proxy_port" ></b-form-input>
+                                                </b-form-group>
+                                                <b-form-group label="proxy_pass :">
+                                                    <b-form-input v-model="value_browser.proxy_pass" ></b-form-input>
+                                                </b-form-group>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                               <b-form-group
+                                       label="Tags:"
+                               >
+                                   <multiselect
+                                           v-model="value_tags"
+                                           tag-placeholder="Add this as new tag"
+                                           placeholder="Search or add a tag..."
+                                           label="name"
+                                           track-by="name"
+                                           :options="options_tags"
+                                           :multiple="true"
+                                           :taggable="true"
+                                           @tag="addTag">
+                                   </multiselect>
+                               </b-form-group>
+                                <b-form-group label="Note :">
+                                    <b-form-textarea
+                                            id="textarea"
+                                            v-model="value_browser.note"
+                                            placeholder="Enter note..."
+                                            rows="3"
+                                            max-rows="6"
+                                    ></b-form-textarea>
+                                </b-form-group>
+                                <div class="row ml-2">
+                                    <b-button variant="success" @click="handleCreateBrowser">Submit</b-button>
+                                    <b-button class="ml-2" variant="danger" href="{% url 'browser:list_finger' %}">Cancel</b-button>
+                                </div>
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+{#    </main>#}
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+<script type="text/javascript">
+    Vue.config.devtools = true
+     let vm = new Vue({
+         delimiters: ['[[', ']]'],
+         el: '#vue-app',
+         components: { Multiselect: window.VueMultiselect.default },
+         data: {
+             form_browser: null,
+             options_proxy_type: [
+                 { value: 'none', text: 'None' },
+                 { value: 'HTTP', text: 'HTTP' },
+                 { value: 'HTTPS', text: 'HTTPS' },
+                 { value: 'Socks4', text: 'SOCK4' },
+                 { value: 'Socks5', text: 'SOCK5' },
+             ],
+             options_browser_type: [
+                 { value: 'Chrome', text: 'Chrome'},
+                 { value: 'Firefox', text: 'Firefox' },
+             ],
+             options_tags: {{ option_tags | safe }},
+             search: '',
+             value_tags:[],
+             value_browser:{
+                 proxy_type: "none",
+                 proxy_ip: null,
+                 proxy_port: null,
+                 proxy_user: null,
+                 proxy_pass: null,
+                 profile_name: null,
+                 browser_type: "Chrome",
+                 tags: [],
+                 note: null,
+             },
+         },
+         methods: {
+            handleCreateBrowser:function (){
+                var _this = this
+                var headers = {
+                    'Authorization': 'Bearer ',
+                    'content-type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token }}",
+                }
+
+                //handle tags before create
+                //handle tags before update
+                let _list_tag =[]
+                if (_this.value_tags) {
+                    for (let tag of _this.value_tags) {
+                        _list_tag.push(tag.name)
+                    }
+                }
+                _this.value_browser.tags = _list_tag
+
+                axios.post('/api/browser/new_browser', _this.value_browser , {headers:headers})
+                    .then(function(response){
+                        if (response.data) {
+                            console.log("Success !")
+                        }
+                        location.href = '/browser/fingers/'
+                    })
+                    .catch(function(error){
+                        console.log(error);
+                    })
+
+            },
+             addTag: function(newtag){
+                const tag = { name : newtag }
+                this.options_tags.push(tag)
+                this.value_tags.push(tag)
+             },
+
+         },
+
+
+     })
+</script>
+{% endblock %}
+

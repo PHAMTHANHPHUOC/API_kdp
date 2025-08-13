@@ -1,0 +1,3 @@
+"browser_type","profile_name","proxy_type","proxy_ip","proxy_port","proxy_user","proxy_pass","tags","note"
+"Firefox","Hung Thien","http","127.0.0.2",5555,"thien","hung","Thien,admin","test "
+"Chrome","Duong Nhan","https","127.0.0.3",3333,"nhan","Duong","Nhan,duong,testtags","test teasf"

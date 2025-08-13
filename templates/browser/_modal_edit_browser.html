@@ -1,0 +1,135 @@
+{% load static %}
+<b-modal id="modal-edit-browser" centered size="lg"
+    :title="'Edit Browser'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalEditBrowser"
+    @cancel="handleCancelModalEditBrowser"
+>
+    <div v-if="is_loading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="form_browser">
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Firebase Id:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="form_browser.firebase_id" disabled></b-form-input>
+                </b-form-group>
+            </b-col>
+            <b-col>
+                <b-form-group
+                    label="Browser Type:"
+                    label-cols-sm="3"
+                >
+                    <b-form-select v-model="form_browser.browser_type" :options="options_browser_type"></b-form-select>
+                </b-form-group>
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Profile name:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="form_browser.profile_name"></b-form-input>
+                </b-form-group>
+            </b-col>
+            <b-col>
+                <b-form-group
+                    label="Proxy Type:"
+                    label-cols-sm="3"
+                >
+                    <b-form-select v-model="form_browser.proxy_type" :options="options_proxy_type"></b-form-select>
+                </b-form-group>
+
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Proxy ip:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="form_browser.proxy_ip"></b-form-input>
+                </b-form-group>
+            </b-col>
+
+            <b-col>
+                <b-form-group
+                    label="Proxy Port:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="form_browser.proxy_port"></b-form-input>
+                </b-form-group>
+
+            </b-col>
+
+        </b-row>
+        <b-row>
+            <b-col>
+                {% if request.user.is_superuser%}
+                <b-form-group
+                    label="Proxy User:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="form_browser.proxy_user"></b-form-input>
+                </b-form-group>
+                 {% endif %}
+            </b-col>
+
+            <b-col>
+                {% if request.user.is_superuser%}
+                <b-form-group
+                    label="Proxy Pass:"
+                    label-cols-sm="3"
+                >
+                    <b-form-input v-model="form_browser.proxy_pass"></b-form-input>
+                </b-form-group>
+                {% endif %}
+            </b-col>
+
+        </b-row>
+        <b-row>
+            <b-col>
+                {% if request.user.role == "leader" or request.user.is_superuser%}
+                <b-form-group label="Choose user" label-for="tags-with-dropdown">
+                    <multiselect
+                            v-model="value_assign_user_update"
+                            placeholder="search username"
+                            label="username"
+                            track-by="id"
+                            :options="options_assign_user"
+                            :multiple="true"
+                            :taggable="true"
+                    ></multiselect>
+                </b-form-group>
+                {% endif %}
+                <b-form-group
+                    label="Tags:"
+                >
+                    <multiselect
+                            v-model="value_tags"
+                            tag-placeholder="Add this as new tag"
+                            placeholder="Search or add a tag..."
+                            label="name"
+                            track-by="name"
+                            :options="options_tags"
+                            :multiple="true"
+                            :taggable="true"
+                            @tag="addTag">
+                    </multiselect>
+                </b-form-group>
+                <b-form-group
+                        label="Note:"
+                >
+                    <b-form-textarea v-model="form_browser.note"></b-form-textarea>
+                </b-form-group>
+
+            </b-col>
+        </b-row>
+    </div>
+</b-modal>
+

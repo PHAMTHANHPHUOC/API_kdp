@@ -1,0 +1,29 @@
+{
+  "name": "newmoon",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/New-Moon-Team/newmoon.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/New-Moon-Team/newmoon/issues"
+  },
+  "homepage": "https://github.com/New-Moon-Team/newmoon#readme",
+  "dependencies": {
+    "axios": "^0.24.0",
+    "bootstrap-vue": "^2.21.2",
+    "chart.js": "^3.6.2",
+    "dropzone": "^6.0.0-beta.2",
+    "moment": "^2.29.1",
+    "production": "^0.0.2",
+    "vue": "^2.6.14",
+    "vue-multiselect": "^1.1.5"
+  }
+}

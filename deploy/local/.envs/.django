@@ -1,0 +1,41 @@
+DJANGO_SETTINGS_MODULE=newmoon.settings.local
+DJANGO_ALLOWED_HOSTS=*,
+
+# PostgreSQL
+# ------------------------------------------------------------------------------
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=kdp
+POSTGRES_USER=kdp_user
+POSTGRES_PASSWORD=kdp123456
+
+# MongoDB
+# ------------------------------------------------------------------------------
+MONGO_URI=mongodb://mongo:27017/kdp
+
+# S3
+# ------------------------------------------------------------------------------
+AWS_ACCESS_KEY_ID=MDJX2BKCNLW5ULVFAC2Y
+AWS_SECRET_ACCESS_KEY=dcf5TXsUu3E5yZmnCg2w7NKxFwrLbta+9uW5uhGV9rU
+AWS_STORAGE_BUCKET_NAME=newmoon
+AWS_S3_ENDPOINT_URL=https://sfo3.digitaloceanspaces.com
+AWS_LOCATION=dev
+AWS_LOCATION_KDP=dev/kdp
+
+# Celery config
+# ------------------------------------------------------------------------------
+BROKER_URL=redis://redis:6379
+CELERY_BROKER_URL=redis://redis:6379
+CELERY_RESULT_BACKEND=redis://redis:6379
+
+# Firebase
+# ------------------------------------------------------------------------------
+FIREBASE_REALTIME_DB_URL=https://eoffice-dev-ce739-default-rtdb.firebaseio.com
+
+# Loki
+# ------------------------------------------------------------------------------
+SYSTEM_USERNAME=eoffice-system@no-reply.com
+
+# Ipinfo
+# ------------------------------------------------------------------------------
+IPINFO_ACCESS_TOKEN=370edac188cf52

@@ -1,0 +1,30 @@
+{% load static %}
+<b-modal id="modal-edit-care" centered size="lg"
+         :title="'Add Customer Care'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalEditCare"
+>
+    <div class="bv-example-row" v-if="care" >
+        <div class="row">
+            <div class="col m-2">
+                    <b-form-group label="Reason :">
+                        <b-form-input v-model="care.reason"  ></b-form-input>
+                    </b-form-group>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <b-form-group label="Content :">
+                    <b-form-textarea
+                            id="textarea"
+                            v-model="care.content"
+                            placeholder="Enter something..." rows="3"
+                            max-rows="6"
+                    ></b-form-textarea>
+                </b-form-group>
+            </div>
+        </div>
+    </div>
+</b-modal>
+

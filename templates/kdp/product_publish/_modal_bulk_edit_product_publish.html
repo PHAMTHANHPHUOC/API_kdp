@@ -1,0 +1,45 @@
+<b-modal id="modal-bulk-edit-product-publish" centered size="lg"
+    :title="'Bulk Edit Product Publish'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalBulkEditProductPublish"
+    @show="resetModalBulkEditProductPublish"
+    @hidden="resetModalBulkEditProductPublish"
+>
+    <div class="bv-example-row" v-if="bulkEditTemp">
+        <b-form-group label="Tags:">
+            <multiselect
+                v-model="bulkEditTemp.tags"
+                placeholder="Search for an available tag..."
+                label="name"
+                track-by="id"
+                :options="productTagOptions"
+                :multiple="true"
+                :taggable="true"
+            >
+            </multiselect>
+        </b-form-group>
+        <b-form-group label="Book Type:">
+            <multiselect
+                v-model="bulkEditTemp.bookType"
+                placeholder="Search for an available book type..."
+                label="code"
+                track-by="code"
+                :options="bookTypeOptions"
+                :taggable="true"
+            >
+            </multiselect>
+        </b-form-group>
+        <b-form-group label="Choose Participants" label-for="tags-with-dropdown">
+            <multiselect
+                v-model="bulkEditTemp.relatedUsers"
+                placeholder="Search for participants..."
+                label="username"
+                track-by="id"
+                :options="relatedUserOptions"
+                :multiple="true"
+                :taggable="true"
+            ></multiselect>
+        </b-form-group>
+    </div>
+</b-modal>

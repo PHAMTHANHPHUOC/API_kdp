@@ -1,0 +1,7 @@
+# PostgreSQL
+# ------------------------------------------------------------------------------
+POSTGRES_HOST=192.168.1.82
+POSTGRES_PORT=5432
+POSTGRES_DB=newmoon_office
+POSTGRES_USER=newmoon_user
+POSTGRES_PASSWORD=newmoon123456

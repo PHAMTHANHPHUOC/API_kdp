@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | Finger{% endblock %}
+
+{% block extra_head %}
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+{% endblock %}
+{% block content %}
+<div id="vue-app">
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Sync Finger Browser</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <!-- RESULT -->
+            <div class="row">
+                <div class="col-md">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="create-finger" >
+                                <div class="container">
+                                    <div>
+                                        <b-form-group label="Account Dana Browser Old :" >
+{#                                        <label class="typo__label">Account Dana Browser OLD</label>#}
+                                        <multiselect
+                                                v-model="value_options"
+                                                :options="options"
+                                                :multiple="true"
+                                                tag-placeholder="Add this as new browser"
+                                                placeholder="Search or add a browser..."
+                                                track-by="name"
+                                                label="name"
+                                                :taggable="true"
+                                                @tag="addTag"
+                                        >
+                                        </multiselect>
+                                        </b-form-group>
+{#                                        <pre class="language-json"><code>[[ value_options  ]]</code></pre>#}
+                                        <b-progress v-if="!isHidden" :value="value_bar" :max="max" show-progress animated ></b-progress>
+                                    </div>
+                                    <div class="row ml-2">
+                                        <b-button variant="success" @click="handleSyncUser">Sync User</b-button>
+{#                                        <b-button class="ml-2" variant="info" @click="handleSyncAllUser">Sync All User</b-button>#}
+                                        <b-button class="ml-2" variant="danger" href="{% url 'browser:list_finger' %}">Cancel</b-button>
+                                    </div>
+
+                                    <b-modal
+                                            v-model="modalShow"
+                                            @ok="handleOkCompleted"
+                                            centered
+                                            ok-only
+                                    >
+                                        Completed Sync User !
+                                    </b-modal>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+{#    </main>#}
+</div>
+
+{% endblock %}
+
+{% block javascript %}
+
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+<script type="text/javascript">
+    Vue.config.devtools = true
+     let vm = new Vue({
+         delimiters: ['[[', ']]'],
+         el: '#vue-app',
+         components: { Multiselect: window.VueMultiselect.default },
+         data:{
+             value_options:[],
+             value_bar:1,
+             max:100,
+             isHidden:true,
+             modalShow:false,
+             options:[
+                 {name:"3ncl@dinhlieu.com", value: "3ncl@dinhlieu.com"},
+                 {name:"abc@abc.com", value: "abc@abc.com"},
+                 {name:"cuongtran@newmoon.team", value: "cuongtran@newmoon.team"},
+                 {name:"haitruong@newmoon.team", value: "haitruong@newmoon.team"},
+                 {name:"hotmail@dinhlieu.com", value: "hotmail@dinhlieu.com"},
+                 {name:"kdp.honghanh@gmail.com", value: "kdp.honghanh@gmail.com"},
+                 {name:"lasan@gmail.com", value: "lasan@gmail.com"},
+                 {name:"lasan_kdp@gmail.com", value: "lasan_kdp@gmail.com"},
+                 {name:"lieukknewmoon@gmail.com", value: "lieukknewmoon@gmail.com"},
+                 {name:"lp.anhtien1999@gmail.com", value: "lp.anhtien1999@gmail.com"},
+                 {name:"lp.blake@gmail.com", value: "lp.blake@gmail.com"},
+                 {name:"lp.caodat24@gmail.com", value: "lp.caodat24@gmail.com"},
+                 {name:"lp.caodat@gmail.com", value: "lp.caodat@gmail.com"},
+                 {name:"lp.chithang@gmail.com", value: "lp.chithang@gmail.com"},
+                 {name:"lp.diemmy@gmail.com", value: "lp.diemmy@gmail.com"},
+                 {name:"lp.khanhphan1509@gmail.com" , value:"lp.khanhphan1509@gmail.com"},
+                 {name:"lp.lananhvo@gmail.com" , value:"lp.lananhvo@gmail.com"},
+                 {name:"lp.lenam12121997@gmail.com" , value:"lp.lenam12121997@gmail.com"},
+                 {name:"lp.quynhmai@gmail.com" , value:"lp.quynhmai@gmail.com"},
+                 {name:"lp.quynhmainguyen@gmail.com" , value:"lp.quynhmainguyen@gmail.com"},
+                 {name:"lp.rinnguyen@gmail.com" , value:"lp.rinnguyen@gmail.com"},
+                 {name:"lp.thuyvynguyen@gmail.com" , value:"lp.thuyvynguyen@gmail.com"},
+                 {name:"newmoonxuannhan@gmail.com" , value:"newmoonxuannhan@gmail.com"},
+                 {name:"nguyen@dinhlieu.com" , value:"nguyen@dinhlieu.com"},
+                 {name:"nguyenvanrin11@gmail.com" , value:"nguyenvanrin11@gmail.com"},
+                 {name:"nmt.annielee@gmail.com" , value:"nmt.annielee@gmail.com"},
+                 {name:"rot_kdp@gmail.com" , value:"rot_kdp@gmail.com"},
+                 {name:"sansan.home@gmail.com" , value:"sansan.home@gmail.com"},
+                 {name:"t1@gmail.com" , value:"t1@gmail.com"},
+                 {name:"tanthien@newmoon.team" , value:"tanthien@newmoon.team"},
+                 {name:"test@dinhlieu.com" , value:"test@dinhlieu.com"},
+                 {name:"thanhthuan@newmon.team" , value:"thanhthuan@newmon.team"},
+                 {name:"thien" , value:"thien"},
+                 {name:"thien.tranhung@gmail.com" , value:"thien.tranhung@gmail.com"},
+                 {name:"thuong.tin@gmail.com" , value:"thuong.tin@gmail.com"},
+                 {name:"thuongtin@gmail.com" , value:"thuongtin@gmail.com"},
+                 {name:"tmnt.honghanh@gmail.com" , value:"tmnt.honghanh@gmail.com"},
+                 {name:"tnm.thaotrang@gmail.com" , value:"tnm.thaotrang@gmail.com"},
+                 {name:"tnml.giahan@gmail.com" , value:"tnml.giahan@gmail.com"},
+                 {name:"tnmt.3NCL@gmail.com" , value:"tnmt.3NCL@gmail.com"},
+                 {name:"tnmt.blake@gmail.com" , value:"tnmt.blake@gmail.com"},
+                 {name:"tnmt.buidieu@gmail.com" , value:"tnmt.buidieu@gmail.com"},
+                 {name:"tnmt.ggsp@gmail.com" , value:"tnmt.ggsp@gmail.com"},
+                 {name:"tnmt.giahan@gmail.com" , value:"tnmt.giahan@gmail.com"},
+                 {name:"tnmt.hiennguyen@gmail.com" , value:"tnmt.hiennguyen@gmail.com"},
+                 {name:"tnmt.hoainguyen@gmail.com" , value:"tnmt.hoainguyen@gmail.com"},
+                 {name:"tnmt.hobinhan@gmail.com" , value:"tnmt.hobinhan@gmail.com"},
+                 {name:"tnmt.honghanh@gmail.com" , value:"tnmt.honghanh@gmail.com"},
+                 {name:"tnmt.jamie@gmail.com" , value:"tnmt.jamie@gmail.com"},
+                 {name:"tnmt.kdpggsp@gmail.com" , value:"tnmt.kdpggsp@gmail.com"},
+                 {name:"tnmt.kieudiem@gmail.com" , value:"tnmt.kieudiem@gmail.com"},
+                 {name:"tnmt.kieumy@gmail.com" , value:"tnmt.kieumy@gmail.com"},
+                 {name:"tnmt.lasan@gmail.com" , value:"tnmt.lasan@gmail.com"},
+                 {name:"tnmt.lenam@gmail.com" , value:"tnmt.lenam@gmail.com"},
+                 {name:"tnmt.meimei@gmail.com" , value:"tnmt.meimei@gmail.com"},
+                 {name:"tnmt.namblue@newmoon.team" , value:"tnmt.namblue@newmoon.team"},
+                 {name:"tnmt.nguyetha@gmail.com" , value:"tnmt.nguyetha@gmail.com"},
+                 {name:"tnmt.nhathuy@gmail.com" , value:"tnmt.nhathuy@gmail.com"},
+                 {name:"tnmt.phuongthu@gmail.com" , value:"tnmt.phuongthu@gmail.com"},
+                 {name:"tnmt.rinnguyen@gmail.com" , value:"tnmt.rinnguyen@gmail.com"},
+                 {name:"tnmt.tanchuong@gmail.com" , value:"tnmt.tanchuong@gmail.com"},
+                 {name:"tnmt.tanthien@gmail.com" , value:"tnmt.tanthien@gmail.com"},
+                 {name:"tnmt.thanhthuan@gmail.com" , value:"tnmt.thanhthuan@gmail.com"},
+                 {name:"tnmt.vivi@gmail.com" , value:"tnmt.vivi@gmail.com"},
+                 {name:"tnmt.xuanthanh@gmail.com" , value:"tnmt.xuanthanh@gmail.com"},
+                 {name:"tranhuycuong.uk@gmail.com" , value:"tranhuycuong.uk@gmail.com"},
+                 {name:"tuankiet@gmail.com" , value:"tuankiet@gmail.com"},
+                 {name:"tuanpham" , value:"tuanpham"},
+                 {name:"tuanpp2.newmoon@gmail.com" , value:"tuanpp2.newmoon@gmail.com"},
+                 {name:"vanrin11@gmail.com" , value:"vanrin11@gmail.com"},
+                 {name:"vanrin251298@gmail.com" , value:"vanrin251298@gmail.com"},
+                 {name:"vanrin2512@gmail.com" , value:"vanrin2512@gmail.com"},
+             ],
+        },
+         methods:{
+             addTag: function(newtag){
+                const tag = { name : newtag , value: newtag }
+                this.options.push(tag)
+                this.value_options.push(tag)
+             },
+             handleSyncUser:function(){
+
+                 var _this = this
+                 let url = "{% url 'browser:background_sync_user' %}"
+                 {#console.log(url)#}
+                 let params = {}
+                 let _list_user = []
+                 if (_this.value_options) {
+                     for (let user of _this.value_options) {
+                         _list_user.push(user.value)
+                     }
+                 }
+                 let task_id
+                 params['sync_user'] = _list_user.join(",")
+                 axios.get(url, {params: params})
+                     .then(function (response) {
+                         {#console.log(response.data.task_id)#}
+                         task_id = response.data.task_id
+                         _this.SyncUserProgress(task_id)
+                     })
+                     .catch(function (error) {
+                         alert(error)
+                     })
+
+             },
+             SyncUserProgress:function (task_id){
+                    var _this = this
+                    _this.isHidden = false
+                    let url1 = "{% url 'browser:sync_user_status' %}"
+                    let params1 = {}
+                    params1['task_id'] = task_id
+                    axios.get(url1, {params: params1} )
+                        .then(function (response) {
+                            {#console.log(response.data.message)#}
+                            var data = response.data
+                            if (data.message.toString() === "PENDING") {
+                                _this.value_bar += 5
+                                if(_this.value_bar > 96){
+                                    _this.value_bar = 96
+                                }
+                                setTimeout(async() => {
+                                 _this.SyncUserProgress(task_id)
+                                    },3000)
+                                 {#console.log('chua dau')#}
+
+                            }
+                            else {
+                                if (data.message == "SUCCESS") {
+                                    {#console.log('done')#}
+                                    _this.value_bar = 100
+                                    _this.modalShow = true
+                                }
+                             }
+                         })
+                         .catch(function (error) {
+                             console.log(error)
+                         })
+
+             },
+
+             handleSyncAllUser:function(){
+                 console.log('handleSyncAllUser')
+                 if (!confirm('Are your sure?')) return;
+
+                 var _this = this
+                 let url = "{% url 'browser:background_sync_all_user' %}"
+                 let params = {}
+                 params['sync_all_user'] =  true
+                 axios.get(url, {params: params})
+                     .then(function (response) {
+                         console.log(response.data.task_id)
+                         _this.SyncUserProgress(response.data.task_id)
+                     })
+                     .catch(function (error) {
+                         alert(error)
+                         {#location.href = "/browser/fingers/"#}
+                     })
+
+             },
+             SyncAllUserProgress:function (task_id){
+                 var _this = this
+                    _this.isHidden = false
+                    let url1 = "{% url 'browser:sync_all_user_status' %}"
+                    let params1 = {}
+                    params1['task_id'] = task_id
+                    axios.get(url1, {params: params1} )
+                        .then(function (response) {
+                            console.log(response.data.message)
+                            var data = response.data
+                            if (data.message.toString() === "PENDING") {
+
+                                if(_this.value_bar > 94){
+                                    _this.value_bar = 96
+                                }
+                                else{
+                                    _this.value_bar += 5
+                                }
+                                setTimeout(async() => {
+                                    _this.SyncAllUserProgress(task_id)
+                                     console.log('chua dau')
+                                },15000)
+
+
+                            }
+                            else {
+                                if (data.message == "SUCCESS") {
+                                    console.log('done')
+                                    _this.value_bar = 100
+                                     _this.modalShow = true
+                                }
+                             }
+                         })
+                         .catch(function (error) {
+                             console.log(error)
+                         })
+             },
+             handleOkCompleted:function (){
+                 let _this = this
+                 _this.isHidden = true
+                 _this.value_bar = 1
+                 location.href = '/browser/fingers/'
+             },
+
+         }
+     })
+</script>
+{% endblock %}
+

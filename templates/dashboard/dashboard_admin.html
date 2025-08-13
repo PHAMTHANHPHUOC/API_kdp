@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Newmoon Dashboard Admin{% endblock %}
+{% block extra_head %}
+    <script type="text/javascript"
+            src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.34/moment-timezone-with-data.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.js"></script>
+    <!-- Include Date Range Picker -->
+    <script type="text/javascript" src="//cdn.jsdelivr.net/bootstrap.daterangepicker/2/daterangepicker.js"></script>
+    <link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/bootstrap.daterangepicker/2/daterangepicker.css"/>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
+{% endblock %}
+{% block content %}
+    <div id="vue-app">
+    <div class="page-breadcrumb">
+        <div class="row">
+            <div class="col-6">
+                <h4 class="page-title">Dashboard Admin</h4>
+            </div>
+            <div class="col-6">
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- column -->
+            <div class="col-sm-12 col-lg-4">
+                <div class="card card-hover bg-green">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mr-4">
+                                <small>Paid</small>
+                                <h4 class="mb-0">$[[ payment_status.Paid | numeral('0,0.00') ]]</h4>
+                            </div>
+                            <div class="chart ml-auto">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- column -->
+            <div class="col-sm-12 col-lg-4">
+                <div class="card card-hover bg-yellow">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mr-4">
+                                <small>Pending</small>
+                                <h4 class="mb-0">$[[ payment_status.Pending | numeral('0,0.00') ]]</h4>
+                            </div>
+                            <div class="chart ml-auto">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- column -->
+            <div class="col-sm-12 col-lg-4">
+                <div class="card card-hover bg-red">
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="mr-4">
+                                <small>Failed</small>
+                                <h4 class="mb-0">$[[ payment_status.Failed | numeral('0,0.00') ]]</h4>
+                            </div>
+                            <div class="chart ml-auto">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <!-- title -->
+                            <div class="d-md-flex align-items-center">
+                                <div>
+                                    <h4 class="card-title">Payment</h4>
+                                    {#<p class="card-subtitle">Overview of Top Selling Items</p>#}
+                                </div>
+                                <div class="ml-auto">
+                                    <div class="dl">
+                                        <b-form-select v-model="selected_payment" :options="optionsSelect"
+                                                       @change="getDataChartPayment"></b-form-select>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- title -->
+                        </div>
+                        <div class="row">
+                            <div v-if="!dataChartPayment" class="text-center"><img
+                                    src="{% static 'images/loading/colors.gif' %}" width="200px"/> Processing...
+                            </div>
+                            <div class="m-5" id="chart_div" style="width: 100%" v-else></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <!-- title -->
+                            <div class="d-md-flex align-items-center">
+                                <div>
+                                    <h4 class="card-title">Sale</h4>
+                                </div>
+                                <div class="ml-auto">
+                                    <div class="dl">
+                                        <b-form-select v-model="selected_sale" :options="optionSelectSale"
+                                                       @change="getDataChartSale"></b-form-select>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- title -->
+                            <div>
+                                <div v-if="!chartDataSale" class="text-center"><img
+                                        src="{% static 'images/loading/colors.gif' %}" width="200px"/> Processing...
+                                </div>
+                                <GChart style="width: 100%;" id="chart" type="ColumnChart" :data="chartDataSale"
+                                        :options="optionsChartSale"
+                                        v-else></GChart>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer>
+            <p>&copy; Newmoon. All Rights Reserved. <br/>Designed and Developed by <a href="#">Newmoon Team</a>.</p>
+        </footer>
+        <!-- Footer -->
+
+    </div>
+{% endblock %}
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue-google-charts@0.3.2/dist/vue-google-charts.browser.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        Vue.config.devtools = true
+        let vm = new Vue ({
+            delimiters: ['[[', ']]'],
+            el: '#vue-app',
+            components: {gchart: window.VueGoogleCharts.GChart},
+            data: {
+                mess_error: '',
+                selected_payment: '0',
+                dataChartPayment: '',
+                optionsChartPayment: {},
+                optionsSelect: [
+                    {value: '0', text: 'this months'},
+                    {value: '3', text: 'Last 3 months'},
+                    {value: '6', text: 'Last 6 months'},
+                    {value: '12', text: 'Last 12 months'},
+                ],
+                optionSelectSale: [
+                    {value: 'this_month', text: 'This month'},
+                    {value: 'last_month', text: 'Last month'},
+                    {value: '3_months', text: 'Last 3 months'},
+                    {value: '6_months', text: 'Last 6 months'},
+                    {value: '12_months', text: 'Last 12 months'},
+                    {value: 'all_time', text: 'All time'},
+                ],
+                chartDataSale: [],
+                selected_sale: 'all_time',
+                optionsChartSale: {
+                    {#series: {#}
+                    {#    0: {color: 'green'},#}
+                    {#    1: {color: 'yellow'},#}
+                    {#    2: {color: 'red'},},#}
+                },
+                payment_status: {{ payment |safe }},
+            },
+            created() {
+                let _this = this
+                _this.getDataChartPayment ('0')
+                _this.getDataChartSale ()
+            },
+            methods: {
+                getDataChartPayment: function (value) {
+                    var _this = this
+                    _this.dataChartPayment = ''
+                    let url = "{% url 'kdp:get_data_chart_payment_admin' %}";
+
+                    let params = {}
+                    params['type'] = value
+
+                    axios.get (url, {params: params})
+                        .then (function (response) {
+                            if(response.data) {
+                                let max_axis = null
+                                if(response.data.result == 'failed') {
+                                    _this.dataChartPayment = [
+                                        ['Month', 'Paid KDP01', 'Pending KDP01', 'Failed KDP01', 'Paid KDP02', 'Pending KDP02', 'Failed KDP02', 'Paid KDP03', 'Pending KDP03', 'Failed KDP03'],
+                                        ['Error', 0, 0, 0, 0, 0, 0, 0, 0, 0]
+                                    ]
+                                    max_axis = 10
+                                } else {
+                                    console.log (response.data.result)
+                                    _this.dataChartPayment = response.data.result.data
+                                    max_axis = response.data.result.max_vAxis * 1.20
+                                }
+                                {#console.log(Math.ceil(max_axis))#}
+                                _this.drawPaymentChart (_this.dataChartPayment, Math.ceil (max_axis))
+                                {#console.log()#}
+                            }
+                        })
+                        .catch (function (error) {
+                            console.log (error);
+                        })
+                },
+                drawPaymentChart: function (value, max_vaxis) {
+                    google.load ('visualization', '1.1', {'packages': ['bar']});
+                    google.setOnLoadCallback (drawStuff);
+
+                    function drawStuff() {
+                        var data = new google.visualization.arrayToDataTable (value);
+
+                        // Set chart options
+                        var options = {
+                            isStacked: true,
+                            legend: {position: 'bot', maxLines: 3},
+                            vAxis: {viewWindow: {min: 0, max: max_vaxis}},
+                            height: 300,
+                            legend: 'none',
+                            series: {
+                                0: {color: 'green'},
+                                1: {color: 'yellow'},
+                                2: {color: 'red'},
+                                3: {targetAxisIndex: 1, color: 'green'},
+                                4: {targetAxisIndex: 1, color: 'yellow'},
+                                5: {targetAxisIndex: 1, color: 'red'},
+                                6: {targetAxisIndex: 2, color: 'green'},
+                                7: {targetAxisIndex: 2, color: 'yellow'},
+                                8: {targetAxisIndex: 2, color: 'red'},
+                            }
+                        };
+
+                        // Instantiate and draw our chart, passing in some options.
+                        var chart = new google.charts.Bar (document.getElementById ('chart_div'));
+                        chart.draw (data, google.charts.Bar.convertOptions (options));
+                    }
+                },
+                getDataChartSale: function () {
+                    var _this = this
+                    let url = "{% url 'kdp:get_data_chart_sale_admin' %}";
+                    let params = {}
+                    params['type'] = _this.selected_sale
+                    axios.get (url, {params: params})
+                        .then (function (response) {
+                            if(response.data) {
+                                if(response.data.result === 'failed') {
+                                    console.log (response.data.result)
+                                    _this.chartDataSale = [[['date', 'KDP01', 'KDP02', 'KDP03']], ['none', 0, 0]]
+                                } else {
+                                    _this.chartDataSale = response.data.result
+                                }
+                            }
+                        })
+                        .catch (function (error) {
+                            console.log (error)
+                        })
+                },
+            },
+        })
+
+
+    </script>
+
+{% endblock %}

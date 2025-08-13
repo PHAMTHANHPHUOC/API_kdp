@@ -1,0 +1,107 @@
+<b-modal id="modal-bulk-edit-product" centered size="lg"
+         :title="'Bulk Edit Product'"
+         :header-bg-variant="'dark'"
+         :header-text-variant="'white'"
+         @ok="handleOkModalBulkEditProduct"
+         @show="resetModalBulkEditProduct"
+         @hidden="resetModalBulkEditProduct"
+>
+    <div class="bv-example-row" v-if="value_bulk_edit">
+        <div class="row">
+            <div class="col-6">
+                <b-form-group
+                        label="Niches:"
+                        label-cols-sm="2"
+                >
+                    <multiselect
+                            v-model="value_bulk_edit.niches"
+                            placeholder="Search or add a niches..."
+                            label="name"
+                            track-by="name"
+                            :options="option_niches"
+                            :taggable="true"
+                    >
+                    </multiselect>
+                </b-form-group>
+            </div>
+            <div class="col-6">
+                <b-form-group
+                        label="Ages:"
+                        label-cols-sm="2"
+                >
+                    <multiselect
+                            v-model="value_bulk_edit.ages"
+                            placeholder="Search or add a ages..."
+                            label="name"
+                            track-by="name"
+                            :options="option_ages"
+                            :taggable="true"
+                    >
+                    </multiselect>
+                </b-form-group>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <b-form-group
+                        label="Trademark: "
+                        label-cols-sm="2"
+                >
+                    <multiselect
+                            v-model="value_bulk_edit.TM_level"
+                            placeholder="Search or add a trademark level..."
+                            label="name"
+                            track-by="name"
+                            :options="option_TM_level"
+                            :taggable="true"
+                    >
+                    </multiselect>
+                </b-form-group>
+            </div>
+            <div class="col-6">
+                <b-form-group
+                        label="IDEA:"
+                        label-cols-sm="2"
+                >
+                    <b-form-input v-model="value_bulk_edit.idea"></b-form-input>
+                </b-form-group>
+            </div>
+        </div>
+        <b-form-group label="Book Type:">
+            <multiselect
+                    v-model="value_bulk_edit.book_type"
+                    placeholder="Search or add a book type..."
+                    label="code"
+                    track-by="code"
+                    :options="option_book_type"
+                    :taggable="true"
+            >
+            </multiselect>
+        </b-form-group>
+        <b-form-group label="Tags:">
+            <multiselect
+                    v-model="value_bulk_edit.tag"
+                    tag-placeholder="Add this as new tag"
+                    placeholder="Search or add a tag..."
+                    label="name"
+                    track-by="name"
+                    :options="options_tags"
+                    :multiple="true"
+                    :taggable="true"
+                    {#                    @tag="addTag"#}
+            >
+            </multiselect>
+        </b-form-group>
+        <b-form-group label="Choose user" label-for="tags-with-dropdown">
+            <multiselect
+                    v-model="value_bulk_edit.related_users"
+                    placeholder="search user"
+                    label="username"
+                    track-by="id"
+                    :options="options_related_users"
+                    :multiple="true"
+                    :taggable="true"
+            ></multiselect>
+        </b-form-group>
+    </div>
+</b-modal>

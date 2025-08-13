@@ -1,0 +1,50 @@
+services:
+  django:
+    build:
+      context: ../..
+      dockerfile: ./deploy/production/_compose/django/Dockerfile
+    image: newmoon_production_django_web
+    container_name: newmoon_production_django_web
+    restart: always
+    volumes:
+      - ../..:/app
+    env_file:
+      - ./.envs/.django
+    ports:
+      - "5000:5000"
+    command: /start
+
+  api:
+    build:
+      context: ../..
+      dockerfile: ./deploy/production/_compose/api/Dockerfile
+    image: newmoon_production_django_api
+    container_name: newmoon_production_django_api
+    restart: always
+    volumes:
+      - ../..:/app
+    env_file:
+      - ./.envs/.django
+    ports:
+      - "5001:5001"
+    command: /start
+
+
+  nginx:
+    image: nginx:latest
+    container_name: newmoon_production_nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx:/etc/nginx/conf.d
+      - ../../staticfiles:/app/staticfiles
+      - nginx_logs:/var/log/nginx
+    depends_on:
+      - django
+      - api
+
+
+volumes:
+  nginx_logs: {}

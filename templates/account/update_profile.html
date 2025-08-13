@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load bootstrap4 %}
+{% load render_table from django_tables2 %}
+{% load static %}
+
+{% block title %}Newmoon | Profile{% endblock %}
+
+{% block extra_head %}
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+{% endblock %}
+
+{% block content %}
+    <div id="vue-app">
+        {#    <main>#}
+        <div class="page-breadcrumb">
+            <div class="row">
+                <div class="col-6">
+                    <h4 class="page-title">Update Profile User</h4>
+                </div>
+                <div class="col-6">
+                </div>
+            </div>
+            <div class="container-fluid">
+                <!-- RESULT -->
+                <div class="row">
+                    <div class="col-md">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-3"></div>
+                                    <div class="col-6">
+                                        <b-form-group
+                                                label="Username :"
+                                                label-cols-sm="2">
+                                            <b-form-input v-model="username" disabled></b-form-input>
+                                        </b-form-group>
+                                        <b-form-group
+                                                label="Fist Name :"
+                                                label-cols-sm="2">
+                                            <b-form-input v-model="first_name"></b-form-input>
+                                        </b-form-group>
+                                        <b-form-group
+                                                label="Last Name :"
+                                                label-cols-sm="2">
+                                            <b-form-input v-model="last_name"></b-form-input>
+                                        </b-form-group>
+                                        <b-form-group
+                                                label="BOD :"
+                                                label-cols-sm="2">
+                                            <b-form-datepicker
+                                                    v-model="bod"
+                                                    :date-format-options="{ year: 'numeric', month: 'numeric', day: 'numeric' }">
+                                            </b-form-datepicker>
+                                        </b-form-group>
+                                        <b-form-group
+                                                label="Image profile :"
+                                                label-cols-sm="2">
+                                            <input type="file" id="file" ref="file" v-on:change="handleFileUpload"
+                                                   accept="image/*"/>
+                                            <i class="fa fa-exclamation-circle"  id="tooltip-target-1" ></i>
+                                            <b-tooltip target="tooltip-target-1" triggers="hover">
+                                                the size < 1MB and the rules < 300x300 px
+                                            </b-tooltip>
+                                        </b-form-group>
+
+                                        <div class="preview">
+                                            <img v-if="image" :src="image"/>
+                                        </div>
+                                        <div class="form-group mt-3">
+                                            <button class="btn btn-primary" @click="handleSave"><span
+                                                    class="glyphicon glyphicon-upload"
+                                                    style="margin-right:5px;"></span>Save
+                                            </button>
+                                            <b-button class="ml-2" variant="danger" href="{% url 'index' %}">
+                                                Cancel
+                                            </b-button>
+                                        </div>
+                                    </div>
+                                    <div class="col-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+{% block javascript %}
+    <script src="{% static 'js/jquery.blockUI.js' %}"></script>
+    <script type="text/javascript">
+        Vue.config.devtools = true
+        let vm = new Vue ({
+            delimiters: ['[[', ']]'],
+            el: '#vue-app',
+            components: {Multiselect: window.VueMultiselect.default},
+            data: {
+                username: '{{ request.user.username }}',
+                first_name: '{{ request.user.first_name }}',
+                last_name: '{{ request.user.last_name }}',
+                bod: '{{ request.user.bod |safe}}',
+                image: '',
+                file: '',
+            },
+            methods: {
+                onFileChange(e) {
+                    var _this = this
+                    const file = e.target.files[0];
+                    _this.image = URL.createObjectURL (file);
+                },
+                handleSave: function () {
+                    let _this = this
+
+                    $.blockUI ({
+                        message: '<h1><img src="{% static 'images/loading/colors.gif' %}" /> Processing...</h1>',
+                        css: {
+                            "border": '1px solid #aaa',
+                            "cursor": "wait",
+                            "textAlign": "center"
+                        }
+                    });
+
+                    let url = "/api/user/update_user?";
+                    var headers = {
+                        "Content-Type": "multipart/form-data",
+                        'X-CSRFToken': "{{ csrf_token }}",
+                    }
+                    let data = new FormData ();
+                    if(_this.first_name) {
+                        url += '&firstname=' + _this.first_name
+                        {#data.append ('firstname', _this.first_name)#}
+                    }
+                    if(_this.last_name) {
+                        url += '&lastname=' + _this.last_name
+                        {#data.append ('lastname', _this.last_name)#}
+                    }
+
+                    if(_this.bod != 'None') {
+                        console.log (_this.bod)
+                        url += '&bod=' + _this.bod
+                        {#data.append ('bod', _this.bod)#}
+                    }
+                    if(_this.file) {
+                        data.append ('image', _this.file)
+                    }
+
+                    axios.post (url, data, {headers})
+                        .then (function (response) {
+                            console.log (response.data)
+                            window.location.reload ()
+                        })
+                        .catch (function (error) {
+                            alert (error)
+                        })
+
+                },
+                handleFileUpload: function (e) {
+                    var _this = this
+                    _this.file = _this.$refs.file.files[0];
+                    if(_this.file.size > 2097152) {
+                        alert ("File is too big!");
+                        {#_this.image = "";#}
+                        _this.file = "";
+                    } else {
+                        const _image = e.target.files[0];
+                        _this.image = URL.createObjectURL (_image);
+                        _this.file = _this.$refs.file.files[0];
+                    }
+
+
+                }
+            }
+        });
+    </script>
+    <style>
+        .preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .preview img {
+            border: solid 1px black;
+            width: 300px;
+            height: 300px;
+        }
+    </style>
+{% endblock %}

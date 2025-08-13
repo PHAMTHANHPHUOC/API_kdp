@@ -1,0 +1,7 @@
+# PostgreSQL
+# ------------------------------------------------------------------------------
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=kdp
+POSTGRES_USER=kdp_user
+POSTGRES_PASSWORD=kdp123456

@@ -1,0 +1,46 @@
+<b-modal
+    id="modal-create-niche"
+    ref="modal"
+    title="Create Niche"
+    @show="resetModal"
+    @hidden="resetModal"
+    @ok="handleOk"
+    no-close-on-backdrop
+    centered
+>
+    <form  ref="form" @submit.stop.prevent="handleSubmit">
+        <b-form-group
+            label="Niche"
+            label-for="niche-input"
+            invalid-feedback="Niche is required"
+            :state="isFormValid"
+        >
+            <b-form-input
+                id="niche-input"
+                v-model="nicheTemp.niche"
+                :state="isFormValid"
+                required
+                placeholder="PLANTS"
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+            label="Sub Niche"
+            label-for="sub-niche-input"
+        >
+            <b-form-input
+                id="sub-niche-input"
+                v-model="nicheTemp.subNiche"
+                placeholder="FLOWERS"
+            ></b-form-input>
+        </b-form-group>
+        <b-form-group
+            label="Code"
+            label-for="code-input"
+        >
+        <b-form-input
+            id="code-input"
+            v-model="nicheTemp.code"
+            placeholder="PLANTS-FLOWERS"
+        ></b-form-input>
+    </form>
+</b-modal>

@@ -1,0 +1,41 @@
+{% load static %}
+<b-modal id="modal-edit-niche" centered size="lg"
+    :title="'Edit Niche'"
+    :header-bg-variant="'dark'"
+    :header-text-variant="'white'"
+    @ok="handleOkModalEditNiche"
+    @cancel="handleCancelModalEditNiche"
+>
+    <div v-if="isLoading" class="text-center">
+        <h1><img src="{% static 'images/loading/colors.gif' %}"/> Processing...</h1>
+    </div>
+    <div class="bv-example-row" v-else-if="nicheTemp">
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Niche:"
+                    label-cols-sm="3">
+                    <b-form-input v-model="nicheTemp.niche"></b-form-input>
+                </b-form-group>
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Sub Niche:"
+                    label-cols-sm="3">
+                    <b-form-input v-model="nicheTemp.subNiche"></b-form-input>
+                </b-form-group>
+            </b-col>
+        </b-row>
+        <b-row>
+            <b-col>
+                <b-form-group
+                    label="Code:"
+                    label-cols-sm="3">
+                    <b-form-input v-model="nicheTemp.code"></b-form-input>
+                </b-form-group>
+            </b-col>
+        </b-row>
+    </div>
+</b-modal>
